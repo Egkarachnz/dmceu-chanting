@@ -1333,6 +1333,23 @@ function checkDeepLink() {
 window.addEventListener('hashchange', checkDeepLink);
 checkDeepLink();
 
+/* ─── ปุ่ม "กลับหน้าหลังบ้าน" ───
+   ถ้าเครื่องนี้ล็อกอินหลังบ้านค้างไว้ (มี session ของ Supabase ใน localStorage)
+   แสดงปุ่มลอยให้กลับไป /admin ได้ — กันแอปหลังบ้านบน Dock/หน้าจอโฮมค้างอยู่ที่หน้าสาธารณะ */
+(function adminReturnPill() {
+    let hasSession = false;
+    try { hasSession = !!localStorage.getItem('sb-apjgwbwdzkxadbcutuxt-auth-token'); } catch (e) {}
+    if (!hasSession) return;
+    const a = document.createElement('a');
+    a.href = 'admin';
+    a.textContent = '← กลับหน้าหลังบ้าน';
+    a.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);' +
+        'top:calc(env(safe-area-inset-top, 0px) + 10px);z-index:9999;padding:9px 18px;' +
+        'border-radius:999px;background:#c9a24a;color:#141a33;font:600 15px/1.2 Kanit,sans-serif;' +
+        'text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)');
+    document.body.appendChild(a);
+})();
+
 /* ─── Scroll behaviours ─── */
 const appbar = $('#appbar'), controlsEl = $('#controls'), scrollBtn = $('#scrollBtn');
 let ticking = false;
