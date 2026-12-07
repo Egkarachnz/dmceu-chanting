@@ -362,34 +362,52 @@ async function buildWeeklyReport(limitMonths) {
     };
 
     // ── ผัง (หน่วย px บนแผ่น 1080×1350) ──
-    const W = 1080, H = 1350, PAD = 60;
+    const W = 1080, H = 1350, H_MAX = 1920, PAD = 60;     // 4:5 ปกติ · สูงสุด 9:16 เมื่อเดือนนั้นคิวแน่น
     const BODY_TOP = 292, FOOT_H = 106, AVAIL = H - FOOT_H - BODY_TOP - 8;
     const WLBL = 46, CARD_PAD = 4, WGAP = 20;           // หัวข้อสัปดาห์ / ขอบในการ์ด / ช่องว่างระหว่างสัปดาห์
-    // ขนาดตามความหนาแน่น: full 3 บรรทัด · compact 2 บรรทัด · dense 2 บรรทัด การ์ดเดียวทั้งเดือน
+    // ขนาดตามความหนาแน่น: full ตัวใหญ่ · compact ตัวกลาง · dense = ตัวกลาง + การ์ดเดียวทั้งเดือน
+    // ทุกแบบ: วัด / พระอาจารย์ / หัวข้อเทศน์ (ตัดคำลงบรรทัดใหม่ได้สูงสุด 2 บรรทัด) — ความสูงแถวปรับตามเนื้อหา
     const SZ = {
-        full:    { h: 150, bh: 104, day: 46, wd: 22, dayY: 54, wdY: 86, t: 33, l1: 50, l2: 40, m: 26, tp: 24, eu: 34, th: 22, pill: 21 },
-        compact: { h: 108, bh: 84,  day: 38, wd: 20, dayY: 44, wdY: 70, t: 30, l1: 46, l2: 38, m: 24, tp: 23, eu: 31, th: 21, pill: 20 },
-        dense:   { h: 90,  bh: 74,  day: 34, wd: 18, dayY: 39, wdY: 62, t: 28, l1: 39, l2: 35, m: 22, tp: 21, eu: 28, th: 19, pill: 19 }
+        full:    { bh: 104, day: 46, wd: 22, dayY: 54, wdY: 86, t: 33, l1: 52, l2: 42, m: 26, tp: 25, lt: 36, pb: 28, eu: 34, th: 22, pill: 21 },
+        compact: { bh: 88,  day: 40, wd: 20, dayY: 46, wdY: 73, t: 30, l1: 46, l2: 38, m: 24, tp: 23, lt: 32, pb: 22, eu: 31, th: 21, pill: 20 }
     };
-    const ROW = { full: SZ.full.h, compact: SZ.compact.h, dense: SZ.dense.h }, DGAP = 12;
+    SZ.dense = SZ.compact;
+    const DGAP = 14;
     const CX = PAD, CW = W - PAD * 2;                   // การ์ด
-    const DX = CX + 28, DW = 92;                        // ช่องวันที่
+    const DX = CX + 30, DW = 92;                        // ช่องวันที่
     const BX = DX + DW + 22;                            // แถบสถานะ
     const TX = BX + 26;                                 // ข้อความ
     const RX = CX + CW - 30, RW = 290;                  // ช่องเวลา (ชิดขวา)
     const TW = RX - RW - 24 - TX;                       // ความกว้างข้อความ
+    // สีประจำสัปดาห์ (วนตามลำดับสัปดาห์ในเดือน)
+    const WEEKC = ['#3b6ef6', '#8b5cf6', '#0d9488', '#e0457b', '#e07a10'];
+    const rgba = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
 
+    const mc = document.createElement('canvas').getContext('2d');
+    const layoutRow = (r, mode) => {
+        const S = SZ[mode];
+        mc.font = `300 ${S.tp}px ${FONT}`;
+        const topic = r.topic ? wrapThai(mc, `“${r.topic}”`, TW, 2) : [];
+        const extra = !r.monk && !r.topic ? 0 : (r.topic ? topic.length : 1);
+        const h = S.l1 + S.l2 + Math.max(1, extra) * S.lt + S.pb;
+        return { topic, h: Math.max(h, S.bh + 30) };
+    };
+    const rowsH = (rows, mode) => rows.reduce((a, r) => a + layoutRow(r, mode).h, 0);
     const heightOf = (m, mode) => mode === 'dense'
-        ? CARD_PAD * 2 + m.weeks.reduce((a, w) => a + w.rows.length * ROW.dense, 0) + DGAP * (m.weeks.length - 1)
-        : m.weeks.reduce((a, w) => a + WLBL + CARD_PAD * 2 + w.rows.length * ROW[mode], 0) + WGAP * (m.weeks.length - 1);
+        ? CARD_PAD * 2 + m.weeks.reduce((a, w) => a + rowsH(w.rows, 'dense'), 0) + DGAP * (m.weeks.length - 1)
+        : m.weeks.reduce((a, w) => a + WLBL + CARD_PAD * 2 + rowsH(w.rows, mode), 0) + WGAP * (m.weeks.length - 1);
     const pages = months.map(m => {
         const rows = m.weeks.flatMap(w => w.rows);
-        let mode = 'full', h = heightOf(m, 'full');
-        if (h > AVAIL) { mode = 'compact'; h = heightOf(m, 'compact'); }
-        if (h > AVAIL) { mode = 'dense'; h = heightOf(m, 'dense'); }
-        return { ...m, rows, mode, k: Math.min(1, AVAIL / h), done: rows.filter(r => !isTodo(r)).length };
+        // ลองตามลำดับ: แผ่น 4:5 ตัวใหญ่ → 4:5 ตัวกลาง → แผ่นสูงขึ้น (ไม่เกิน 9:16) → การ์ดเดียว → ย่อทั้งก้อน
+        const extra = H - AVAIL, done = rows.filter(r => !isTodo(r)).length;
+        for (const [mode, maxH] of [['full', H], ['compact', H], ['compact', H_MAX], ['dense', H_MAX]]) {
+            const h = heightOf(m, mode);
+            if (h + extra <= maxH) return { ...m, rows, done, mode, k: 1, H: Math.max(H, Math.ceil(h + extra)) };
+        }
+        const h = heightOf(m, 'dense');
+        return { ...m, rows, done, mode: 'dense', k: (H_MAX - extra) / h, H: H_MAX };
     });
-    if (!pages.length) pages.push({ weeks: [], rows: [], mode: 'full', k: 1, done: 0, date: today });
+    if (!pages.length) pages.push({ weeks: [], rows: [], mode: 'full', k: 1, done: 0, date: today, H });
 
     const fit = (c, txt, font, maxW) => {
         c.font = font;
@@ -408,29 +426,33 @@ async function buildWeeklyReport(limitMonths) {
         return w;
     };
 
-    const drawRow = (c, r, top, mode, isNow, first) => {
-        const S = SZ[mode], h = S.h, full = mode === 'full';
-        if (!first) { c.fillStyle = C.line; c.fillRect(TX, top, CX + CW - 30 - TX, 2); }
+    // วาด 1 แถว คืนค่าความสูงที่ใช้
+    const drawRow = (c, r, top, mode, isNow, first, col) => {
+        const S = SZ[mode], L = layoutRow(r, mode), h = L.h;
+        if (!first) { c.fillStyle = rgba(col, .14); c.fillRect(TX, top, RX - TX, 2); }
         const todo = isTodo(r);
 
-        // วันที่: เลขวันใหญ่ + ชื่อวันย่อ (สัปดาห์นี้ = พื้นกรมท่า)
+        // วันที่: พื้นสีประจำสัปดาห์อ่อน ๆ (สัปดาห์นี้ = สีเข้มตัวขาว)
         const bh = S.bh, by = top + (h - bh) / 2;
-        rrect(c, DX, by, DW, bh, 22); c.fillStyle = isNow ? C.navy : '#f1f3f9'; c.fill();
+        if (isNow) {
+            const g = c.createLinearGradient(DX, by, DX + DW, by + bh);
+            g.addColorStop(0, col); g.addColorStop(1, rgba(col, .78));
+            rrect(c, DX, by, DW, bh, 22); c.fillStyle = g; c.fill();
+        } else { rrect(c, DX, by, DW, bh, 22); c.fillStyle = rgba(col, .11); c.fill(); }
         c.textAlign = 'center';
-        c.fillStyle = isNow ? '#ffffff' : C.ink; c.font = `600 ${S.day}px ${FONT}`;
+        c.fillStyle = isNow ? '#ffffff' : col; c.font = `600 ${S.day}px ${FONT}`;
         c.fillText(String(r.date.getDate()), DX + DW / 2, by + S.dayY);
-        c.fillStyle = isNow ? 'rgba(255,255,255,.75)' : C.mute; c.font = `400 ${S.wd}px ${FONT}`;
+        c.fillStyle = isNow ? 'rgba(255,255,255,.85)' : rgba(col, .8); c.font = `500 ${S.wd}px ${FONT}`;
         c.fillText(thaiDays[r.date.getDay()].replace('วัน', ''), DX + DW / 2, by + S.wdY);
         c.textAlign = 'left';
 
         // แถบสถานะ: เขียว = ข้อมูลครบ · ส้ม = รอข้อมูล
-        rrect(c, BX, by + 8, 6, bh - 16, 3); c.fillStyle = todo ? '#f0a54a' : '#4cc27a'; c.fill();
+        rrect(c, BX, by + 8, 6, bh - 16, 3); c.fillStyle = todo ? '#f0a54a' : '#3cc172'; c.fill();
 
-        // ข้อความ
-        const l1 = top + S.l1;
+        // ข้อความ: วัด / พระอาจารย์ / หัวข้อ (ตัดบรรทัด)
+        const l1 = top + S.l1, l2 = l1 + S.l2;
         c.fillStyle = C.ink;
-        c.fillText(fit(c, (r.temple || '').replace(/\u200b/g, ''), `600 ${S.t}px ${FONT}`, TW), TX, l1);
-        const l2 = l1 + S.l2, l3 = l2 + 37;
+        c.fillText(fit(c, (r.temple || '').replace(/​/g, ''), `600 ${S.t}px ${FONT}`, TW), TX, l1);
         const warnPill = (msg, yy) => {
             c.font = `500 ${S.pill}px ${FONT}`;
             const ph = S.pill + 15, mw = Math.min(TW, c.measureText(msg).width + 52);
@@ -438,49 +460,54 @@ async function buildWeeklyReport(limitMonths) {
             RPT_ICON.alert(c, TX + 10, yy - ph + 13, ph - 10, C.warn);
             c.fillStyle = C.warn; c.fillText(msg, TX + 42, yy - 2);
         };
-        const monkLine = yy => {
-            RPT_ICON.user(c, TX, yy - 21, 24, C.mute);
-            const mt = fit(c, r.monk, `400 ${S.m}px ${FONT}`, TW - 34);
-            c.fillStyle = C.ink2; c.fillText(mt, TX + 34, yy);
-            return 34 + c.measureText(mt).width;
-        };
-        if (full) {
-            // 3 บรรทัด: วัด / พระอาจารย์ / หัวข้อ — ช่องที่ยังไม่มีข้อมูลแสดงเป็นป้ายส้ม
-            if (!r.monk && !r.topic) warnPill('รอข้อมูลพระอาจารย์และหัวข้อเทศน์', l2);
-            else {
-                if (r.monk) monkLine(l2); else warnPill('รอข้อมูลพระอาจารย์', l2);
-                if (r.topic) { c.fillStyle = C.mute; c.fillText(fit(c, `“${r.topic}”`, `300 24px ${FONT}`, TW), TX, l3); }
-                else warnPill('รอข้อมูลหัวข้อเทศน์', l3);
-            }
-        } else {
-            // 2 บรรทัด: วัด / พระอาจารย์ · หัวข้อ
-            if (!r.monk) warnPill(r.topic ? 'รอข้อมูลพระอาจารย์' : 'รอข้อมูลพระอาจารย์และหัวข้อเทศน์', l2);
-            else {
-                const used = monkLine(l2) + 14, rest = TW - used;
-                if (rest > 90) {
-                    if (r.topic) { c.fillStyle = C.faint; c.fillText(fit(c, `· ${r.topic}`, `300 ${S.tp}px ${FONT}`, rest), TX + used, l2); }
-                    else { c.fillStyle = C.warn; c.fillText(fit(c, '· รอหัวข้อเทศน์', `500 ${S.tp}px ${FONT}`, rest), TX + used, l2); }
-                }
-            }
+        if (!r.monk && !r.topic) warnPill('รอข้อมูลพระอาจารย์และหัวข้อเทศน์', l2);
+        else {
+            if (r.monk) {
+                RPT_ICON.user(c, TX, l2 - 21, 24, col);
+                c.fillStyle = C.ink2; c.fillText(fit(c, r.monk, `500 ${S.m}px ${FONT}`, TW - 34), TX + 34, l2);
+            } else warnPill('รอข้อมูลพระอาจารย์', l2);
+            if (r.topic) {
+                c.fillStyle = C.mute; c.font = `300 ${S.tp}px ${FONT}`;
+                L.topic.forEach((t, i) => c.fillText(t, TX, l2 + S.lt * (i + 1)));
+            } else warnPill('รอข้อมูลหัวข้อเทศน์', l2 + S.lt);
         }
 
         // ขวา: เวลายุโรป (หลัก) · เวลาไทย · ครั้งที่
         const t = timesOf(r);
         c.textAlign = 'right';
         let px = S.eu;
-        for (; px > 22; px--) { c.font = `600 ${px}px ${FONT}`; if (c.measureText(t.eu).width <= RW - 70) break; }
+        for (; px > 22; px--) { c.font = `600 ${px}px ${FONT}`; if (c.measureText(t.eu).width <= RW - 80) break; }
         c.fillStyle = C.ink; c.fillText(t.eu, RX, l1);
         const ew = c.measureText(t.eu).width;
-        c.fillStyle = C.gold; c.font = `500 20px ${FONT}`; c.fillText('ยุโรป', RX - ew - 12, l1 - 1);
+        c.font = `500 19px ${FONT}`;
+        const lw = c.measureText('ยุโรป').width + 20;
+        rrect(c, RX - ew - 12 - lw, l1 - 25, lw, 30, 15); c.fillStyle = rgba(col, .12); c.fill();
+        c.fillStyle = col; c.textAlign = 'center'; c.fillText('ยุโรป', RX - ew - 12 - lw / 2, l1 - 4); c.textAlign = 'right';
         c.fillStyle = C.mute; c.font = `400 ${S.th}px ${FONT}`;
-        c.fillText(full ? `ไทย ${t.th} น.` : `ไทย ${t.th} · #${r.round}`, RX, l2);
-        if (full) { c.fillStyle = C.faint; c.font = `400 21px ${FONT}`; c.fillText(`ครั้งที่ ${r.round}`, RX, l3); }
+        c.fillText(`ไทย ${t.th} น.`, RX, l2);
+        c.fillStyle = C.faint; c.font = `400 ${S.th - 1}px ${FONT}`;
+        c.fillText(`ครั้งที่ ${r.round}`, RX, l2 + S.lt);
         c.textAlign = 'left';
+        return h;
     };
 
-    const scale = reportScale(W, H);
+    // การ์ดพื้นขาว + ไล่สีประจำสัปดาห์จาง ๆ + แถบสีขอบซ้าย
+    const drawCard = (c, x, y, w, h, col) => {
+        c.save(); c.shadowColor = rgba(col, .16); c.shadowBlur = 26; c.shadowOffsetY = 8;
+        rrect(c, x, y, w, h, 28); c.fillStyle = '#ffffff'; c.fill(); c.restore();
+        c.save(); rrect(c, x, y, w, h, 28); c.clip();
+        const g = c.createLinearGradient(x, y, x + w, y + h);
+        g.addColorStop(0, rgba(col, .09)); g.addColorStop(.55, rgba(col, .02)); g.addColorStop(1, rgba(col, 0));
+        c.fillStyle = g; c.fillRect(x, y, w, h);
+        const s = c.createLinearGradient(x, y, x, y + h);
+        s.addColorStop(0, col); s.addColorStop(1, rgba(col, .55));
+        c.fillStyle = s; c.fillRect(x, y, 8, h);
+        c.restore();
+        rrect(c, x + .75, y + .75, w - 1.5, h - 1.5, 28); c.strokeStyle = rgba(col, .22); c.lineWidth = 1.5; c.stroke();
+    };
+
     const drawPage = (pg, idx) => new Promise(resolve => {
-        const n = pages.length;
+        const n = pages.length, H = pg.H, scale = reportScale(W, H);
         const cv = document.createElement('canvas');
         cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
         const c = cv.getContext('2d');
@@ -533,36 +560,40 @@ async function buildWeeklyReport(limitMonths) {
         c.save();
         if (pg.k < 1) { c.translate((W - W * pg.k) / 2, y * (1 - pg.k)); c.scale(pg.k, pg.k); }
         if (pg.mode === 'dense') {
-            // การ์ดเดียวทั้งเดือน · เส้นคั่นทองระหว่างสัปดาห์
+            // การ์ดเดียวทั้งเดือน · เส้นคั่นสีระหว่างสัปดาห์
             const ch = heightOf(pg, 'dense');
-            c.save(); c.shadowColor = 'rgba(18,24,51,.08)'; c.shadowBlur = 24; c.shadowOffsetY = 6;
-            rrect(c, CX, y, CW, ch, 28); c.fillStyle = '#ffffff'; c.fill(); c.restore();
+            drawCard(c, CX, y, CW, ch, WEEKC[0]);
             let ry = y + CARD_PAD;
             pg.weeks.forEach((w, wi) => {
-                if (wi) { c.fillStyle = 'rgba(184,137,43,.35)'; c.fillRect(CX + 28, ry + DGAP / 2 - 1, CW - 56, 2); ry += DGAP; }
+                const col = WEEKC[wi % WEEKC.length];
+                if (wi) { c.fillStyle = rgba(col, .45); c.fillRect(CX + 30, ry + DGAP / 2 - 1, CW - 60, 2); ry += DGAP; }
                 const isNow = Math.round((w.key - thisMonday) / 864e5) === 0;
-                w.rows.forEach((r, i) => { drawRow(c, r, ry, 'dense', isNow, i === 0); ry += ROW.dense; });
+                const sh = rowsH(w.rows, 'dense');           // แถบสีขอบซ้ายเปลี่ยนตามสัปดาห์
+                c.save(); rrect(c, CX, y, CW, ch, 28); c.clip(); c.fillStyle = col;
+                c.fillRect(CX, wi ? ry - DGAP / 2 : y, 8, sh + (wi ? DGAP / 2 : CARD_PAD) + (wi === pg.weeks.length - 1 ? CARD_PAD : DGAP / 2)); c.restore();
+                w.rows.forEach((r, i) => { ry += drawRow(c, r, ry, 'dense', isNow, i === 0, col); });
             });
         } else pg.weeks.forEach((w, wi) => {
+            const col = WEEKC[wi % WEEKC.length];
             const diff = Math.round((w.key - thisMonday) / 864e5);
             const isNow = diff === 0;
-            // หัวข้อสัปดาห์
-            c.fillStyle = C.mute; c.font = `500 24px ${FONT}`;
+            // หัวข้อสัปดาห์: ป้ายสีประจำสัปดาห์
+            c.font = `500 22px ${FONT}`;
             const wl = `สัปดาห์ ${weekLabel(w)}`;
-            c.fillText(wl, CX + 6, y + 32);
+            const lw = c.measureText(wl).width + 66;
+            const lg = c.createLinearGradient(CX, 0, CX + lw, 0);
+            lg.addColorStop(0, col); lg.addColorStop(1, rgba(col, .82));
+            rrect(c, CX, y + 2, lw, 38, 19); c.fillStyle = lg; c.fill();
+            RPT_ICON.calendar(c, CX + 14, y + 8, 26, '#ffffff');
+            c.fillStyle = '#ffffff'; c.fillText(wl, CX + 48, y + 29);
             const badge = isNow ? 'สัปดาห์นี้' : diff === 7 ? 'สัปดาห์หน้า' : '';
-            if (badge) {
-                const bx = CX + 6 + c.measureText(wl).width + 14;
-                pill(c, bx, y + 6, badge, `500 20px ${FONT}`, isNow ? '#ffffff' : C.navy, isNow ? C.ok : 'rgba(29,42,92,.09)', 14, 34);
-            }
+            if (badge) pill(c, CX + lw + 10, y + 2, badge, `500 20px ${FONT}`, isNow ? '#ffffff' : col, isNow ? C.ok : rgba(col, .12), 16, 38);
             y += WLBL;
             // การ์ดสัปดาห์
-            const ch = CARD_PAD * 2 + w.rows.length * ROW[pg.mode];
-            c.save(); c.shadowColor = 'rgba(18,24,51,.08)'; c.shadowBlur = 24; c.shadowOffsetY = 6;
-            rrect(c, CX, y, CW, ch, 28); c.fillStyle = '#ffffff'; c.fill(); c.restore();
-            if (isNow) { rrect(c, CX, y, CW, ch, 28); c.strokeStyle = 'rgba(29,42,92,.35)'; c.lineWidth = 2.5; c.stroke(); }
+            const ch = CARD_PAD * 2 + rowsH(w.rows, pg.mode);
+            drawCard(c, CX, y, CW, ch, col);
             let ry = y + CARD_PAD;
-            w.rows.forEach((r, i) => { drawRow(c, r, ry, pg.mode, isNow, i === 0); ry += ROW[pg.mode]; });
+            w.rows.forEach((r, i) => { ry += drawRow(c, r, ry, pg.mode, isNow, i === 0, col); });
             y += ch + WGAP;
         });
         c.restore();
