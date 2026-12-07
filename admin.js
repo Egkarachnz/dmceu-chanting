@@ -332,7 +332,6 @@ async function buildWeeklyReport(limitMonths) {
     };
     const today = startOfToday();
     const upcoming = sched.filter(r => r.date && r.date >= today).sort((a, b) => a.date - b.date);
-    const passed = sched.filter(r => r.date && r.date < today).length;
 
     // เดือน → สัปดาห์ (จันทร์–อาทิตย์; สัปดาห์คร่อมเดือนถูกตัดตามเดือน)
     const mondayOf = d => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; };
@@ -347,7 +346,6 @@ async function buildWeeklyReport(limitMonths) {
         if (!w || w.key !== k) { w = { key: k, rows: [] }; m.weeks.push(w); }
         w.rows.push(r);
     });
-    const totalMonths = months.length;
     if (limitMonths) months = months.slice(0, limitMonths);
 
     const timesOf = r => {
@@ -577,13 +575,6 @@ async function buildWeeklyReport(limitMonths) {
         c.textAlign = 'right'; c.fillStyle = C.mute; c.font = `400 21px ${FONT}`;
         c.fillText(`ข้อมูล ณ ${today.getDate()} ${thaiMonthsAbbr[today.getMonth()]} ${today.getFullYear() + 543}`, W - PAD, fy + 42);
         c.textAlign = 'left';
-        const notes = ['เวลาหลักคือเวลายุโรป (เยอรมนี)'];
-        if (idx === n - 1) {
-            if (limitMonths && totalMonths > months.length) notes.push(`แสดง ${months.length} จาก ${totalMonths} เดือน`);
-            if (passed) notes.push(`ไม่รวม ${passed} คิวที่ผ่านไปแล้ว`);
-        }
-        c.fillStyle = C.faint; c.font = `400 20px ${FONT}`;
-        c.fillText(notes.join('  ·  '), PAD, fy + 76);
         if (idx < n - 1) { c.textAlign = 'right'; c.fillStyle = C.gold; c.font = `500 21px ${FONT}`; c.fillText('ปัดดูเดือนถัดไป ›', W - PAD, fy + 76); c.textAlign = 'left'; }
         cv.toBlob(resolve, 'image/png');
     });
