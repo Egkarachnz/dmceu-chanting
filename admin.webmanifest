@@ -6,7 +6,7 @@
   "dir": "ltr",
   "id": "admin",
   "start_url": "admin.html",
-  "scope": ".",
+  "scope": "admin",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#141a33",
