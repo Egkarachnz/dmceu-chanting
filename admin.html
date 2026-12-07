@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://apjgwbwdzkxadbcutuxt.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=61">
-<link rel="stylesheet" href="admin.css?v=61">
+<link rel="stylesheet" href="styles.css?v=62">
+<link rel="stylesheet" href="admin.css?v=62">
 
 <script>
 (function () {
@@ -444,10 +444,11 @@
         </div>
         <div class="seg report-seg" id="reportKind">
             <button type="button" class="on" data-k="missing">วัดที่ยังไม่มีข้อมูล</button>
-            <button type="button" data-k="weekly">ตารางรายสัปดาห์</button>
+            <button type="button" data-k="weekly">ตารางรายเดือน</button>
         </div>
         <div class="seg report-seg" id="reportRange" hidden>
-            <button type="button" class="on" data-r="4">4 สัปดาห์ข้างหน้า</button>
+            <button type="button" data-r="1">เดือนนี้</button>
+            <button type="button" class="on" data-r="2">2 เดือน</button>
             <button type="button" data-r="0">ทั้งหมดที่เหลือ</button>
         </div>
         <div class="rp-pages" id="reportPages" aria-live="polite"></div>
@@ -587,6 +588,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="admin.js?v=61"></script>
+<script src="admin.js?v=62"></script>
 </body>
 </html>
