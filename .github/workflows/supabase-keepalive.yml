@@ -1,0 +1,31 @@
+# กันโปรเจ็กต์ Supabase (แพ็กเกจฟรี) ถูกหยุดอัตโนมัติเมื่อไม่มีการใช้งาน ~7 วัน
+# ยิงคำขออ่านข้อมูลสาธารณะ 1 แถวทุก 3 วัน (ใช้ publishable key ที่เปิดเผยในเว็บอยู่แล้ว)
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'   # ทุก 3 วัน 06:17 UTC
+  workflow_dispatch:          # กดรันเองได้จากแท็บ Actions
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query Supabase
+        env:
+          SB_URL: https://apjgwbwdzkxadbcutuxt.supabase.co
+          SB_KEY: sb_publishable_2LvhHxTNRxdjKlQVNg-AkQ_10ZEiHTK
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' \
+              "$SB_URL/rest/v1/events?select=title&limit=1" \
+              -H "apikey: $SB_KEY")
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 30
+          done
+          echo "::error::Supabase ไม่ตอบ (HTTP $code) — โปรเจ็กต์อาจถูกหยุดอยู่ ให้เข้า dashboard กด Restore"
+          exit 1
