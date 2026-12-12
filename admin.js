@@ -1063,14 +1063,11 @@ function renderShots() {
 
     box.innerHTML = shots.map((sh, i) => `
         <div class="shot" data-i="${i}">
-            <img src="${esc(sh.url)}" alt="">
+            <img src="${esc(sh.url)}" alt="" draggable="false">
             ${i === 0 ? '<span class="shot-cover">ปก</span>' : ''}
             ${sh.kind === 'new' ? '<span class="shot-new">ใหม่</span>' : ''}
             <button class="shot-x" type="button" data-sact="remove" title="เอารูปนี้ออก">${icon('close')}</button>
-            <div class="shot-move">
-                <button type="button" data-sact="left" title="เลื่อนซ้าย" ${i === 0 ? 'disabled' : ''}>${icon('chev-left')}</button>
-                <button type="button" data-sact="right" title="เลื่อนขวา" ${i === shots.length - 1 ? 'disabled' : ''}>${icon('chev-right')}</button>
-            </div>
+            <span class="shot-no">${i + 1}</span>
         </div>`).join('') +
         `<button class="shot-add" type="button" id="shotAdd" title="เพิ่มรูปอีก">${icon('plus')}<span>เพิ่มรูป</span></button>`;
 }
@@ -1086,13 +1083,85 @@ $('#shots').addEventListener('click', e => {
         const [sh] = shots.splice(i, 1);
         if (sh.kind === 'new') URL.revokeObjectURL(sh.url);
         else removedPaths.push(sh.path);
-    } else {
-        const j = act === 'left' ? i - 1 : i + 1;
-        if (j < 0 || j >= shots.length) return;
-        [shots[i], shots[j]] = [shots[j], shots[i]];
     }
     renderShots();
 });
+
+/* ─── ลากรูปเพื่อจัดลำดับ ───
+   เมาส์: กดแล้วลากได้เลย · นิ้ว: แตะค้างครู่หนึ่ง (รูปลอยขึ้น) แล้วลาก — แตะแล้วปัดทันทีจะเป็นการเลื่อนหน้าตามปกติ */
+(function shotDrag() {
+    const box = $('#shots');
+    let d = null;   // { id, el, x0, y0, touch, timer, active, ghost, dx, dy }
+
+    const start = () => {
+        d.active = true;
+        clearTimeout(d.timer);
+        const r = d.el.getBoundingClientRect();
+        const g = d.el.cloneNode(true);
+        g.classList.add('shot-ghost');
+        g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
+        d.dx = d.x0 - r.left; d.dy = d.y0 - r.top;
+        editModal.appendChild(g);                 // ต้องอยู่ใน dialog ถึงจะลอยเหนือหน้าต่าง
+        d.ghost = g;
+        d.el.classList.add('dragging');
+        box.classList.add('sorting');
+        if (navigator.vibrate) navigator.vibrate(12);
+        place(d.x0, d.y0);
+    };
+    const place = (x, y) => {
+        d.ghost.style.transform = `translate(${x - d.dx}px, ${y - d.dy}px) scale(1.06) rotate(-2deg)`;
+        const over = document.elementFromPoint(x, y);
+        const t = over && over.closest('#shots .shot');
+        if (t && t !== d.el) {
+            const all = [...box.querySelectorAll('.shot')];
+            box.insertBefore(d.el, all.indexOf(t) > all.indexOf(d.el) ? t.nextSibling : t);
+        }
+        // เลื่อนหน้าต่างเองเมื่อลากไปใกล้ขอบบน/ล่าง
+        const sc = $('#editForm'), rr = sc.getBoundingClientRect();
+        if (y < rr.top + 70) sc.scrollTop -= 12; else if (y > rr.bottom - 70) sc.scrollTop += 12;
+    };
+    const finish = commit => {
+        if (!d) return;
+        clearTimeout(d.timer);
+        if (d.active) {
+            d.ghost.remove();
+            box.classList.remove('sorting');
+            if (commit) {
+                const order = [...box.querySelectorAll('.shot')].map(el => +el.dataset.i);
+                const moved = order.some((v, k) => v !== k);
+                shots = order.map(k => shots[k]);
+                if (moved) toast('จัดลำดับรูปแล้ว · กดบันทึกเพื่อใช้ลำดับใหม่');
+            }
+            renderShots();
+        }
+        d = null;
+    };
+
+    box.addEventListener('pointerdown', e => {
+        if (e.button > 0 || e.target.closest('[data-sact], #shotAdd')) return;
+        const el = e.target.closest('.shot');
+        if (!el || shots.length < 2) return;
+        d = { id: e.pointerId, el, x0: e.clientX, y0: e.clientY, touch: e.pointerType === 'touch', active: false };
+        if (d.touch) d.timer = setTimeout(() => d && start(), 230);
+        else e.preventDefault();
+    });
+    document.addEventListener('pointermove', e => {
+        if (!d || e.pointerId !== d.id) return;
+        if (!d.active) {
+            const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8;
+            if (far) { if (d.touch) finish(false); else start(); }   // นิ้วขยับก่อนครบเวลา = เลื่อนหน้าปกติ
+            return;
+        }
+        e.preventDefault();
+        place(e.clientX, e.clientY);
+    });
+    document.addEventListener('pointerup', e => { if (d && e.pointerId === d.id) finish(true); });
+    document.addEventListener('pointercancel', e => { if (d && e.pointerId === d.id) finish(!!d.active); });
+    // iOS: กันหน้าเลื่อนระหว่างลาก
+    box.addEventListener('touchmove', e => { if (d && d.active) e.preventDefault(); }, { passive: false });
+    box.addEventListener('contextmenu', e => { if (e.target.closest('.shot')) e.preventDefault(); });
+    editModal.addEventListener('close', () => finish(false));
+})();
 
 $('#addBtn').addEventListener('click', () => openEditor(null));
 $('#editClose').addEventListener('click', () => editModal.close());
