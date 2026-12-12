@@ -910,7 +910,7 @@ function renderList() {
     const shown = events.filter(e => e.visible).length;
     const photos = events.reduce((n, e) => n + evImages(e).length, 0);
     $('#adminSub').textContent = events.length
-        ? `${events.length} โพสต์ · ${photos} รูป · แสดงบนเว็บ ${shown}` : 'ยังไม่มีโพสต์กิจกรรม';
+        ? `${events.length} โพสต์ · ${photos} รูป · แสดงบนเว็บ ${shown}${events.length > 1 ? ' · ลากการ์ดเพื่อจัดลำดับ' : ''}` : 'ยังไม่มีโพสต์กิจกรรม';
 
     const list = $('#eventList');
     if (!events.length) {
@@ -938,8 +938,6 @@ function renderList() {
             <div class="ev-actions">
                 <button class="icon-btn" type="button" data-act="toggle" title="${ev.visible ? 'ซ่อนจากหน้าเว็บ' : 'แสดงบนหน้าเว็บ'}">${icon(ev.visible ? 'eye' : 'eye-off')}</button>
                 <button class="icon-btn" type="button" data-act="edit" title="แก้ไข">${icon('edit')}</button>
-                <button class="icon-btn" type="button" data-act="up" title="เลื่อนขึ้น" ${i === 0 ? 'disabled' : ''}>${icon('up')}</button>
-                <button class="icon-btn" type="button" data-act="down" title="เลื่อนลง" ${i === events.length - 1 ? 'disabled' : ''}>${icon('down')}</button>
                 <span class="spacer"></span>
                 <button class="icon-btn danger" type="button" data-act="delete" title="ลบ">${icon('trash')}</button>
             </div>
@@ -959,7 +957,6 @@ $('#eventList').addEventListener('click', async e => {
     btn.classList.add('busy');
     try {
         if (act === 'toggle') await setVisible(ev, !ev.visible);
-        else if (act === 'up' || act === 'down') await move(ev, act === 'up' ? -1 : 1);
     } catch (err) {
         toast('ไม่สำเร็จ: ' + (err.message || err));
     }
@@ -974,11 +971,8 @@ async function setVisible(ev, visible) {
     toast(visible ? 'แสดงบนหน้าเว็บแล้ว' : 'ซ่อนจากหน้าเว็บแล้ว');
 }
 
-/** สลับลำดับกับรายการข้างเคียง แล้วเขียนค่า sort ใหม่ให้ทุกแถวที่เปลี่ยน */
-async function move(ev, dir) {
-    const i = events.indexOf(ev), j = i + dir;
-    if (j < 0 || j >= events.length) return;
-    [events[i], events[j]] = [events[j], events[i]];
+/** บันทึกลำดับปัจจุบันของ events: เขียนค่า sort ใหม่เฉพาะแถวที่เปลี่ยน */
+async function saveOrder() {
     const updates = events
         .map((e, idx) => ({ e, sort: (idx + 1) * 10 }))
         .filter(({ e, sort }) => e.sort !== sort);
@@ -988,6 +982,17 @@ async function move(ev, dir) {
     updates.forEach(({ e, sort }) => { e.sort = sort; });
     renderList();
 }
+
+makeSortable({
+    box: $('#eventList'), item: '.ev-row', ignore: '[data-act], a, button',
+    enabled: () => events.length > 1,
+    onDrop: async els => {
+        const byId = new Map(events.map(e => [e.id, e]));
+        events = els.map(el => byId.get(el.dataset.id));
+        try { await saveOrder(); toast('บันทึกลำดับโพสต์แล้ว · หน้าเว็บจะเรียงตามนี้'); }
+        catch (err) { toast('บันทึกลำดับไม่สำเร็จ: ' + (err.message || err)); }
+    }
+});
 
 /* ─── ยืนยันลบ ─── */
 let pendingDelete = null;
@@ -1087,60 +1092,58 @@ $('#shots').addEventListener('click', e => {
     renderShots();
 });
 
-/* ─── ลากรูปเพื่อจัดลำดับ ───
-   เมาส์: กดแล้วลากได้เลย · นิ้ว: แตะค้างครู่หนึ่ง (รูปลอยขึ้น) แล้วลาก — แตะแล้วปัดทันทีจะเป็นการเลื่อนหน้าตามปกติ */
-(function shotDrag() {
-    const box = $('#shots');
-    let d = null;   // { id, el, x0, y0, touch, timer, active, ghost, dx, dy }
-
+/* ─── ลากเพื่อจัดลำดับ (ใช้ร่วมกัน: รูปในโพสต์ · การ์ดโพสต์) ───
+   เมาส์: กดแล้วลากได้เลย · นิ้ว: แตะค้างครู่หนึ่ง (ชิ้นนั้นลอยขึ้น) แล้วลาก — แตะแล้วปัดทันทีเป็นการเลื่อนหน้าปกติ
+   onDrop(els) ได้รับอาร์เรย์ element ตามลำดับใหม่ */
+function makeSortable({ box, item, ignore, host, scroller, enabled, onDrop }) {
+    let d = null;
+    const items = () => [...box.querySelectorAll(item)];
     const start = () => {
         d.active = true;
         clearTimeout(d.timer);
         const r = d.el.getBoundingClientRect();
         const g = d.el.cloneNode(true);
-        g.classList.add('shot-ghost');
+        g.classList.add('sort-ghost');
         g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
         d.dx = d.x0 - r.left; d.dy = d.y0 - r.top;
-        editModal.appendChild(g);                 // ต้องอยู่ใน dialog ถึงจะลอยเหนือหน้าต่าง
+        (host ? host() : document.body).appendChild(g);
         d.ghost = g;
-        d.el.classList.add('dragging');
+        d.before = items();
+        d.el.classList.add('sort-dragging');
         box.classList.add('sorting');
         if (navigator.vibrate) navigator.vibrate(12);
         place(d.x0, d.y0);
     };
     const place = (x, y) => {
-        d.ghost.style.transform = `translate(${x - d.dx}px, ${y - d.dy}px) scale(1.06) rotate(-2deg)`;
+        d.ghost.style.transform = `translate(${x - d.dx}px, ${y - d.dy}px) scale(1.04) rotate(-1.5deg)`;
         const over = document.elementFromPoint(x, y);
-        const t = over && over.closest('#shots .shot');
-        if (t && t !== d.el) {
-            const all = [...box.querySelectorAll('.shot')];
+        const t = over && over.closest(item);
+        if (t && t !== d.el && box.contains(t)) {
+            const all = items();
             box.insertBefore(d.el, all.indexOf(t) > all.indexOf(d.el) ? t.nextSibling : t);
         }
-        // เลื่อนหน้าต่างเองเมื่อลากไปใกล้ขอบบน/ล่าง
-        const sc = $('#editForm'), rr = sc.getBoundingClientRect();
-        if (y < rr.top + 70) sc.scrollTop -= 12; else if (y > rr.bottom - 70) sc.scrollTop += 12;
+        // เลื่อนหน้าเองเมื่อลากไปใกล้ขอบบน/ล่าง
+        const sc = scroller ? scroller() : null;
+        const top = sc ? sc.getBoundingClientRect().top : 0, bottom = sc ? sc.getBoundingClientRect().bottom : innerHeight;
+        const step = y < top + 70 ? -14 : y > bottom - 70 ? 14 : 0;
+        if (step) sc ? (sc.scrollTop += step) : scrollBy(0, step);
     };
     const finish = commit => {
         if (!d) return;
         clearTimeout(d.timer);
-        if (d.active) {
-            d.ghost.remove();
-            box.classList.remove('sorting');
-            if (commit) {
-                const order = [...box.querySelectorAll('.shot')].map(el => +el.dataset.i);
-                const moved = order.some((v, k) => v !== k);
-                shots = order.map(k => shots[k]);
-                if (moved) toast('จัดลำดับรูปแล้ว · กดบันทึกเพื่อใช้ลำดับใหม่');
-            }
-            renderShots();
-        }
-        d = null;
+        const cur = d; d = null;
+        if (!cur.active) return;
+        cur.ghost.remove();
+        cur.el.classList.remove('sort-dragging');
+        box.classList.remove('sorting');
+        const now = items();
+        if (commit && now.some((el, k) => el !== cur.before[k])) onDrop(now);
+        else if (!commit) cur.before.forEach(el => box.appendChild(el));   // ยกเลิก: คืนลำดับเดิม
     };
-
     box.addEventListener('pointerdown', e => {
-        if (e.button > 0 || e.target.closest('[data-sact], #shotAdd')) return;
-        const el = e.target.closest('.shot');
-        if (!el || shots.length < 2) return;
+        if (e.button > 0 || (ignore && e.target.closest(ignore))) return;
+        const el = e.target.closest(item);
+        if (!el || !box.contains(el) || (enabled && !enabled())) return;
         d = { id: e.pointerId, el, x0: e.clientX, y0: e.clientY, touch: e.pointerType === 'touch', active: false };
         if (d.touch) d.timer = setTimeout(() => d && start(), 230);
         else e.preventDefault();
@@ -1148,8 +1151,7 @@ $('#shots').addEventListener('click', e => {
     document.addEventListener('pointermove', e => {
         if (!d || e.pointerId !== d.id) return;
         if (!d.active) {
-            const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8;
-            if (far) { if (d.touch) finish(false); else start(); }   // นิ้วขยับก่อนครบเวลา = เลื่อนหน้าปกติ
+            if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) { if (d.touch) finish(false); else start(); }
             return;
         }
         e.preventDefault();
@@ -1157,11 +1159,22 @@ $('#shots').addEventListener('click', e => {
     });
     document.addEventListener('pointerup', e => { if (d && e.pointerId === d.id) finish(true); });
     document.addEventListener('pointercancel', e => { if (d && e.pointerId === d.id) finish(!!d.active); });
-    // iOS: กันหน้าเลื่อนระหว่างลาก
-    box.addEventListener('touchmove', e => { if (d && d.active) e.preventDefault(); }, { passive: false });
-    box.addEventListener('contextmenu', e => { if (e.target.closest('.shot')) e.preventDefault(); });
-    editModal.addEventListener('close', () => finish(false));
-})();
+    box.addEventListener('touchmove', e => { if (d && d.active) e.preventDefault(); }, { passive: false });   // iOS: กันหน้าเลื่อนระหว่างลาก
+    box.addEventListener('contextmenu', e => { if (e.target.closest(item)) e.preventDefault(); });
+    return { cancel: () => finish(false) };
+}
+
+const shotSorter = makeSortable({
+    box: $('#shots'), item: '.shot', ignore: '[data-sact], #shotAdd',
+    host: () => editModal, scroller: () => $('#editForm'),
+    enabled: () => shots.length > 1,
+    onDrop: els => {
+        shots = els.map(el => shots[+el.dataset.i]);
+        renderShots();
+        toast('จัดลำดับรูปแล้ว · กดบันทึกเพื่อใช้ลำดับใหม่');
+    }
+});
+editModal.addEventListener('close', () => shotSorter.cancel());
 
 $('#addBtn').addEventListener('click', () => openEditor(null));
 $('#editClose').addEventListener('click', () => editModal.close());
