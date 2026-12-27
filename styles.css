@@ -2138,3 +2138,67 @@ body::before {
     .tc-day { font-size: 26px; }
     .tc-main { padding: 14px 14px 14px 13px; }
 }
+
+
+/* ============================================================
+   v75 · ส่วนท้ายแบบเว็บไซต์ (เต็มความกว้าง ไม่ลอย)
+   ============================================================ */
+.site-footer,
+[data-theme="dark"] .site-footer {
+    display: block;
+    max-width: none; margin: 48px 0 0; padding: 0;
+    border-radius: 0; box-shadow: none;
+    background: var(--surface);
+    border: 0; border-top: 1px solid var(--border);
+    text-align: left; color: var(--text-sec); font-size: 14px;
+}
+.f-grid {
+    display: grid; gap: 28px 24px;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 36px; padding-bottom: 30px;
+}
+.f-brand { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 14px; }
+.site-footer .footer-mark { width: 48px; height: 48px; margin: 0; border-radius: 12px; box-shadow: none; flex: none; cursor: default; }
+.f-brand strong { display: block; font-size: 16px; font-weight: 600; color: var(--text); }
+.f-brand p { margin-top: 4px; max-width: 32em; font-size: 13.5px; line-height: 1.6; color: var(--text-mute); }
+
+.f-col { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.f-title { margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--text); }
+.site-footer .f-link,
+.site-footer .f-link.is-active {
+    flex: none; display: inline-flex; flex-direction: row; justify-content: flex-start;
+    height: auto; padding: 4px 0; gap: 0;
+    font-size: 14px; font-weight: 400; color: var(--text-sec);
+    background: none;
+}
+.site-footer .f-link::before { display: none !important; }
+.site-footer .f-link:hover { color: var(--text); }
+.site-footer .f-link.is-active { color: var(--text-sec); }
+
+.f-stats-col { grid-column: 1 / -1; }
+.site-footer .site-stats { justify-content: flex-start; margin: 0; }
+.site-footer .site-stat { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-sec); }
+
+.f-bottom {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px;
+    padding-top: 18px; padding-bottom: 22px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--text-mute);
+}
+.site-footer .f-bottom .copy { font-size: 12.5px; color: var(--text-mute); }
+.site-footer .f-bottom span { color: var(--text-sec); font-weight: 500; }
+
+@media (min-width: 861px) {
+    .f-grid { grid-template-columns: minmax(0, 2fr) 1fr 1fr minmax(0, 1.4fr); gap: 32px; padding-top: 48px; padding-bottom: 40px; }
+    .f-brand, .f-stats-col { grid-column: auto; }
+}
+/* ให้พื้นส่วนท้ายยาวถึงขอบล่างจอ (ช่องว่างสำหรับเมนูล่างย้ายมาอยู่ในส่วนท้าย) */
+body { padding-bottom: 0; }
+.site-footer, [data-theme="dark"] .site-footer { padding-bottom: calc(var(--nav-h) + var(--nav-gap) + var(--sat-bottom) + var(--dock-h, 0px) + 12px); }
+@media (min-width: 861px) {
+    body { padding-bottom: 0; }
+    .site-footer, [data-theme="dark"] .site-footer { padding-bottom: var(--dock-h, 0px); }
+}
+.site-footer .f-title { color: var(--text); font-weight: 600; }
+.site-footer .f-link span { color: inherit; font-weight: 400; }
+.site-footer .site-stat { color: var(--text-sec); font-weight: 400; }

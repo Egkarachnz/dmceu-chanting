@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=74">
+<link rel="stylesheet" href="styles.css?v=75">
 
 <script>
 // Theme boot (before paint) — light | dark | auto
@@ -207,17 +207,41 @@
 
 <!-- ─── FOOTER ─── -->
 <footer class="site-footer">
-    <img src="assets/logo-mark.png" alt="DMCEU" class="footer-mark" width="72" height="72">
-    <p>ข้อมูลเรียลไทม์ · พัฒนาโดย <span>ทีมงาน dmceu</span></p>
-    <div class="site-stats" id="siteStats" hidden>
-        <span class="site-stat" title="จำนวนการเข้าชมทั้งหมด (นับเครื่องละ 1 ครั้งต่อวัน)">
-            <svg class="ic"><use href="#i-eye"/></svg> เข้าชมแล้ว <b id="stat-visits">–</b> ครั้ง
-        </span>
-        <span class="site-stat online" title="กำลังเปิดหน้านี้อยู่ตอนนี้">
-            <i class="live-dot"></i> ออนไลน์ <b id="stat-online">–</b> คน
-        </span>
+    <div class="wrap f-grid">
+        <div class="f-brand">
+            <img src="assets/logo-mark.png" alt="DMCEU" class="footer-mark" width="48" height="48">
+            <div>
+                <strong>บ้านกัลยาณมิตรทวีปยุโรป</strong>
+                <p>ตารางวัดนำสวดมนต์ ซีซั่น 16 ข้อมูลอัปเดตแบบเรียลไทม์จากทีมงาน</p>
+            </div>
+        </div>
+        <nav class="f-col" aria-label="เมนูส่วนท้าย">
+            <span class="f-title">ดูตาราง</span>
+            <button class="bn-item f-link" data-nav="all" type="button"><span>รายการทั้งหมด</span></button>
+            <button class="bn-item f-link" data-nav="upcoming" type="button"><span>คิวที่กำลังจะถึง</span></button>
+            <button class="bn-item f-link" data-nav="available" type="button"><span>คิวที่ยังว่าง</span></button>
+        </nav>
+        <nav class="f-col" aria-label="เมนูส่วนท้าย">
+            <span class="f-title">อื่น ๆ</span>
+            <button class="bn-item f-link" data-nav="table" type="button"><span>ภาพรวมแบบตาราง</span></button>
+            <button class="bn-item f-link" data-nav="events" type="button"><span>ตารางกิจกรรม</span></button>
+        </nav>
+        <div class="f-col f-stats-col">
+            <span class="f-title">ผู้เข้าชม</span>
+            <div class="site-stats" id="siteStats" hidden>
+                <span class="site-stat" title="จำนวนการเข้าชมทั้งหมด (นับเครื่องละ 1 ครั้งต่อวัน)">
+                    <svg class="ic"><use href="#i-eye"/></svg> เข้าชมแล้ว <b id="stat-visits">–</b> ครั้ง
+                </span>
+                <span class="site-stat online" title="กำลังเปิดหน้านี้อยู่ตอนนี้">
+                    <i class="live-dot"></i> ออนไลน์ <b id="stat-online">–</b> คน
+                </span>
+            </div>
+        </div>
     </div>
-    <p class="copy">&copy; 2026 Dhammakaya Meditation Center Europe</p>
+    <div class="wrap f-bottom">
+        <p class="copy">&copy; 2026 Dhammakaya Meditation Center Europe</p>
+        <p>พัฒนาโดย <span>ทีมงาน dmceu</span></p>
+    </div>
 </footer>
 
 <!-- ─── IMAGE VIEWER ─── -->
@@ -298,6 +322,6 @@
 <!-- ─── TOAST ─── -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="script.js?v=74"></script>
+<script src="script.js?v=75"></script>
 </body>
 </html>
