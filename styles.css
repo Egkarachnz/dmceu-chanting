@@ -2044,3 +2044,18 @@ body::before {
     .controls .fchip .lbl-sm { display: inline !important; }
     .controls .fchip { padding: 0 12px; }
 }
+
+/* ─── v73 · โหมดมืด: ลดความจ้าของปุ่มสีขาว ใช้โทนทองนวลแทน ─── */
+[data-theme="dark"] .stage-cta { background: var(--gold); color: #1d1606; box-shadow: 0 10px 26px -12px rgba(226,184,80,.45); }
+[data-theme="dark"] .controls .fchip.is-active,
+[data-theme="dark"] .fchip.is-active {
+    background: color-mix(in oklab, var(--gold) 20%, var(--surface));
+    color: var(--gold-deep);
+    border-color: color-mix(in oklab, var(--gold) 45%, transparent);
+}
+[data-theme="dark"] .fb-badge { background: var(--gold); color: #1d1606; }
+[data-theme="dark"] #scrollBtn { background: var(--surface-3); color: var(--gold-deep); border: 1px solid var(--border-2); }
+[data-theme="dark"] .reel-card { background: linear-gradient(165deg, rgba(120,160,255,.24), rgba(120,160,255,.1)); }
+[data-theme="dark"] .reel-card.sun { background: linear-gradient(165deg, rgba(240,205,114,.24), rgba(240,205,114,.09)); }
+[data-theme="dark"] .rc-monk .pending { color: #ff9aaa; }
+[data-theme="dark"] .reel-card.is-next { color: #fff; background: radial-gradient(90% 60% at 80% 0%, rgba(240,205,114,.35), transparent 70%), linear-gradient(165deg, #2b3a6c, #4466c0); }
