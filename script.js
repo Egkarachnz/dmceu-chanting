@@ -1091,27 +1091,31 @@ function buildCard(item, dayClass, dayLabel) {
         ? '<span class="info-text pending">รอหัวข้อเทศน์</span>'
         : `<span class="info-text">${esc(item.topic)}</span>`;
 
+    const d = item.parsedDate;
+    const tile = d
+        ? `<span class="dt-day">${d.getDate()}</span><span class="dt-mon">${esc(thaiMonths[d.getMonth()])}</span>`
+        : '<span class="dt-day">?</span><span class="dt-mon">รอวัน</span>';
+    const when = [dayLabel, t.note].filter(Boolean).join(' · ');
+
     return `<article class="temple-card ${dayClass} timeline-${t.key}">
-        <div class="accent-stripe"></div>
         <div class="card-top">
-            <span class="card-no-badge">${esc(item.no)}</span>
-            ${dayLabel ? `<span class="day-badge">${esc(dayLabel)}</span>` : ''}
+            <div class="date-tile" title="${esc(item.date !== '-' ? item.date : 'ยังไม่ระบุวันที่')}">${tile}</div>
+            <div class="card-head">
+                <h3 class="temple-name">
+                    <span class="status-dot ${item.available ? 'empty' : 'filled'}" title="${item.available ? 'ยังว่าง' : 'ลงข้อมูลแล้ว'}"></span>
+                    ${esc(item.temple)}
+                </h3>
+                <span class="card-when">${esc(when || (item.date !== '-' ? item.date : 'ยังไม่ระบุวันที่'))}</span>
+            </div>
             <span class="timeline-badge ${t.key}" title="${esc(t.note)}"><i></i>${esc(t.label)}</span>
         </div>
         <div class="card-body">
-            <h3 class="temple-name">
-                <span class="status-dot ${item.available ? 'empty' : 'filled'}" title="${item.available ? 'ยังว่าง' : 'ลงข้อมูลแล้ว'}"></span>
-                ${esc(item.temple)}
-            </h3>
-            <div class="info-row">${icon('calendar')}
-                <span class="info-text"><strong>${esc(item.date !== '-' ? item.date : 'ยังไม่ระบุวันที่')}</strong>${t.note ? ` · ${esc(t.note)}` : ''}</span>
-            </div>
             <div class="info-row">${icon('user')}${monk}</div>
             <div class="info-row">${icon('book')}${topic}</div>
         </div>
         <div class="card-footer">
-            <span class="round-label">ครั้งที่</span>
-            <span class="round-num">${esc(item.time)}</span>
+            <span class="round-label">คิวที่ <b class="round-num">${esc(item.no)}</b></span>
+            <span class="round-label">ครั้งที่ <b class="round-num">${esc(item.time)}</b></span>
         </div>
     </article>`;
 }
@@ -1345,7 +1349,7 @@ checkDeepLink();
     a.textContent = '← กลับหน้าหลังบ้าน';
     a.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);' +
         'top:calc(env(safe-area-inset-top, 0px) + 10px);z-index:9999;padding:9px 18px;' +
-        'border-radius:999px;background:#c9a24a;color:#141a33;font:600 15px/1.2 Kanit,sans-serif;' +
+        'border-radius:999px;background:#c9a24a;color:#141a33;font:600 15px/1.2 "IBM Plex Sans Thai Looped",Kanit,sans-serif;' +
         'text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)');
     document.body.appendChild(a);
 })();

@@ -23,8 +23,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=67">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500;600&family=Noto+Serif+Thai:wght@500;600;700&family=Kanit:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=68">
 
 <script>
 // Theme boot (before paint) — light | dark | auto
@@ -105,49 +105,40 @@
 
 <!-- ─── HERO ─── -->
 <section class="hero">
-    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-orb" aria-hidden="true"><i></i></div>
     <div class="hero-inner">
-        <span class="season-badge"><svg class="ic"><use href="#i-spark"/></svg> <span id="season-range">ซีซั่นที่ 16</span></span>
-        <h1 class="hero-title">ตารางวัดนำสวดมนต์</h1>
-        <p class="hero-sub">บ้านกัลยาณมิตรทวีปยุโรป ซีซั่นที่ 16</p>
-        <p class="hero-date"><svg class="ic"><use href="#i-calendar"/></svg> <span id="live-date-hero">กำลังโหลด…</span></p>
+        <div class="hero-intro">
+            <span class="season-badge"><svg class="ic"><use href="#i-spark"/></svg> <span id="season-range">ซีซั่นที่ 16</span></span>
+            <h1 class="hero-title">ตารางวัดนำสวดมนต์</h1>
+            <p class="hero-sub">บ้านกัลยาณมิตรทวีปยุโรป ซีซั่นที่ 16</p>
+            <p class="hero-date"><svg class="ic"><use href="#i-calendar"/></svg> <span id="live-date-hero">กำลังโหลด…</span></p>
 
-        <div class="stats">
-            <div class="stat">
-                <span class="stat-num" id="stat-booked">–</span>
-                <span class="stat-label">ลงข้อมูลแล้ว</span>
-            </div>
-            <div class="stat">
-                <span class="stat-num alert" id="stat-available">–</span>
-                <span class="stat-label">คิวที่ยังว่าง</span>
-            </div>
-            <div class="stat">
-                <span class="stat-num gold" id="stat-total">–</span>
-                <span class="stat-label">ทั้งหมด</span>
+            <div class="season-progress">
+                <p class="sp-line">
+                    <span class="sp-main"><b id="stat-booked">–</b> จาก <b id="stat-total">–</b> คิว ลงข้อมูลแล้ว</span>
+                    <span class="sp-open">ยังว่าง <b id="stat-available">–</b> คิว</span>
+                </p>
+                <div class="progress" role="progressbar" aria-label="ความคืบหน้าการลงข้อมูล" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p class="progress-note" id="progress-note">กำลังโหลดข้อมูล…</p>
             </div>
         </div>
-        <div class="progress" role="progressbar" aria-label="ความคืบหน้าการลงข้อมูล" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
-            <div class="progress-fill" id="progress-fill"></div>
-        </div>
-        <p class="progress-note" id="progress-note">กำลังโหลดข้อมูล…</p>
+
+        <article class="next-card" id="next-queue-banner">
+            <div class="next-head">
+                <span class="next-label"><span class="live-dot"></span> <span id="nq-label">คิวสวดมนต์ถัดไป</span></span>
+                <span class="next-count" id="nq-countdown"></span>
+            </div>
+            <h2 class="next-title" id="nq-temple">–</h2>
+            <div class="next-meta">
+                <span class="chip"><svg class="ic"><use href="#i-calendar"/></svg> <span id="nq-date">–</span></span>
+                <span class="chip"><svg class="ic"><use href="#i-user"/></svg> <span id="nq-monk">–</span></span>
+                <span class="chip" id="nq-no-container" hidden></span>
+            </div>
+        </article>
     </div>
 </section>
-
-<!-- ─── NEXT QUEUE ─── -->
-<div class="wrap next-wrap">
-    <article class="next-card" id="next-queue-banner">
-        <div class="next-head">
-            <span class="next-label"><span class="live-dot"></span> <span id="nq-label">คิวสวดมนต์ถัดไป</span></span>
-            <span class="next-count" id="nq-countdown"></span>
-        </div>
-        <h2 class="next-title" id="nq-temple">–</h2>
-        <div class="next-meta">
-            <span class="chip"><svg class="ic"><use href="#i-calendar"/></svg> <span id="nq-date">–</span></span>
-            <span class="chip"><svg class="ic"><use href="#i-user"/></svg> <span id="nq-monk">–</span></span>
-            <span class="chip" id="nq-no-container" hidden></span>
-        </div>
-    </article>
-</div>
 
 <!-- ─── CONTROLS ─── -->
 <div class="controls" id="controls">
@@ -298,6 +289,6 @@
 <!-- ─── TOAST ─── -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="script.js?v=67"></script>
+<script src="script.js?v=68"></script>
 </body>
 </html>
