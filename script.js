@@ -1095,12 +1095,12 @@ function buildTable(data) {
 
     let html = `<div class="table-wrap"><table class="sheet">
         <thead><tr>
-            <th class="c-no">#</th>
+            <th class="c-no">คิว</th>
             <th class="c-date">วันที่</th>
-            <th class="c-temple">วัดที่นำสวดมนต์</th>
+            <th class="c-temple">วัด</th>
             <th class="c-round">ครั้งที่</th>
-            <th class="c-monk">พระอาจารย์เทศน์สอน</th>
-            <th class="c-topic">หัวข้อเทศน์สอน</th>
+            <th class="c-monk">พระอาจารย์</th>
+            <th class="c-topic">หัวข้อเทศน์</th>
         </tr></thead><tbody>`;
 
     let lastMonth = null;
@@ -1113,16 +1113,23 @@ function buildTable(data) {
             lastMonth = monthKey;
         }
         const t = item.timelineStatus || getTimelineStatus(d, false);
-        const dateShort = d ? `${thaiDaysShort[d.getDay()]} ${d.getDate()} ${thaiMonths[d.getMonth()]}` : (item.date !== '-' ? item.date : '–');
         const dow = d ? d.getDay() : null;
+        const dateMain = d
+            ? `<b class="dw">${esc(thaiDaysShort[dow])}</b> ${d.getDate()} ${esc(thaiMonths[d.getMonth()])}`
+            : esc(item.date !== '-' ? item.date : '–');
+        let note;
+        if (t.key === 'next')         note = daysUntil(d) === 0 ? 'วันนี้' : `คิวถัดไป · ${t.note}`;
+        else if (t.key === 'past')    note = 'ผ่านไปแล้ว';
+        else if (t.key === 'unknown') note = 'ยังไม่ระบุวันที่';
+        else                          note = t.note;
         const cls = ['row', 't-' + t.key, dow === 6 ? 'd-sat' : (dow === 0 ? 'd-sun' : ''), item.available ? 'is-open' : ''].join(' ');
         html += `<tr class="${cls}">
-            <td class="c-no"><span class="no-pill">${esc(item.no)}</span></td>
-            <td class="c-date" title="${esc(item.date)}"><span class="date-main">${esc(dateShort)}</span><span class="date-note">${esc(t.key === 'next' ? t.label : t.note)}</span></td>
-            <td class="c-temple"><span class="status-dot ${item.available ? 'empty' : 'filled'}"></span>${esc(item.temple)}</td>
+            <td class="c-no">${esc(item.no)}</td>
+            <td class="c-date" title="${esc(item.date)}"><span class="date-main">${dateMain}</span><span class="date-note">${esc(note)}</span></td>
+            <td class="c-temple">${esc(item.temple)}</td>
             <td class="c-round"><span class="cell-label">ครั้งที่</span>${esc(item.time)}</td>
-            <td class="c-monk">${icon('user')}${item.monk === '-' ? '<span class="pending">รอลงชื่อพระอาจารย์</span>' : esc(item.monk)}</td>
-            <td class="c-topic">${icon('book')}${item.topic === '-' ? '<span class="pending">รอหัวข้อเทศน์</span>' : esc(item.topic)}</td>
+            <td class="c-monk">${item.monk === '-' ? '<span class="pending">ยังไม่ลงชื่อพระอาจารย์</span>' : esc(item.monk)}</td>
+            <td class="c-topic">${item.topic === '-' ? '<span class="pending">ยังไม่มีหัวข้อเทศน์</span>' : esc(item.topic)}</td>
         </tr>`;
     });
 

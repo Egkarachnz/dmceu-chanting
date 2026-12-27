@@ -2213,3 +2213,65 @@ body { padding-bottom: 0; }
     .weeks .week-section.is-others { grid-column: 1 / -1; }
     .sk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+
+/* ============================================================
+   v77 · หน้าภาพรวม (ตาราง) แบบเรียบ ให้เข้าชุดกับการ์ด
+   ไม่มีกล่องเลขสี จุดสถานะ ไอคอน หรือแถบสีด้านข้าง
+   ============================================================ */
+.table-wrap { border-radius: 20px; box-shadow: 0 1px 2px rgba(23,30,48,.04); background: var(--surface); }
+[data-theme="dark"] .table-wrap { box-shadow: none; }
+.sheet { font-size: 14px; }
+.sheet thead th {
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none;
+    color: var(--text-mute);
+}
+.sheet .month-row td {
+    padding: 20px 16px 8px;
+    background: var(--surface); border: 0; border-bottom: 1px solid var(--border);
+    font-size: 13.5px; font-weight: 600; letter-spacing: 0; color: var(--text);
+}
+.sheet .row td { padding: 13px 16px; vertical-align: baseline; }
+@media (hover: hover) { .sheet .row:hover td { background: var(--surface-2); } }
+
+.sheet .c-no { width: 60px; color: var(--text-mute); font-variant-numeric: tabular-nums; }
+.sheet .c-date { width: 150px; }
+.date-main { color: var(--text); font-variant-numeric: tabular-nums; }
+.date-main .dw { font-weight: 500; color: var(--text-mute); margin-right: 2px; }
+.d-sat .date-main .dw { color: #3d63c9; }
+.d-sun .date-main .dw { color: var(--gold-deep); }
+[data-theme="dark"] .d-sat .date-main .dw { color: #9dbbff; }
+.sheet .date-note,
+.sheet .row.t-future .date-note,
+.sheet .row.t-unknown .date-note { margin-top: 1px; font-size: 12px; color: var(--text-mute); }
+.sheet .c-temple { font-weight: 600; letter-spacing: -.005em; }
+.sheet .c-round { color: var(--text-mute); }
+.sheet .c-monk { color: var(--text-sec); font-weight: 400; }
+.sheet .c-topic { color: var(--text); font-weight: 400; }
+.sheet .pending { color: var(--rose); }
+
+/* คิวถัดไป / วันนี้: พื้นทองจาง */
+.sheet .row.t-next td { background: color-mix(in oklab, var(--gold) 8%, var(--surface)); }
+.sheet .row.t-next .date-note { color: var(--gold-deep); font-weight: 600; }
+.sheet .row.t-next .c-no { color: var(--gold-deep); font-weight: 600; }
+
+/* ผ่านไปแล้ว: ตัวหนังสือจาง */
+.sheet .row.t-past td, .sheet .row.t-past .c-temple, .sheet .row.t-past .date-main { color: var(--text-mute); }
+.sheet .row.t-past .dw { color: var(--text-mute) !important; }
+
+@media (max-width: 719px) {
+    .sheet .month-row td { padding: 18px 16px 8px; }
+    .sheet .row { padding: 14px 16px; row-gap: 3px; }
+    .sheet .c-no::before { content: 'คิว '; }
+    .sheet .c-no { width: auto; font-size: 12px; }
+    .sheet .c-round { font-size: 12px; }
+    .sheet .c-temple { font-size: 15.5px; margin-top: 4px; }
+    .sheet .row .c-monk, .sheet .row .c-topic { display: block; font-size: 13.5px; }
+    .sheet .row .c-topic { margin-top: 6px; }
+    .sheet .row.t-next { background: color-mix(in oklab, var(--gold) 8%, var(--surface)); box-shadow: none; }
+    .sheet .row.t-next td { background: none; }
+}
+@media (max-width: 719px) { .sheet .row td { padding: 0; background: none; } .sheet .c-date { width: auto; } }
