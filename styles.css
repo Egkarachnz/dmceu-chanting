@@ -2059,3 +2059,82 @@ body::before {
 [data-theme="dark"] .reel-card.sun { background: linear-gradient(165deg, rgba(240,205,114,.24), rgba(240,205,114,.09)); }
 [data-theme="dark"] .rc-monk .pending { color: #ff9aaa; }
 [data-theme="dark"] .reel-card.is-next { color: #fff; background: radial-gradient(90% 60% at 80% 0%, rgba(240,205,114,.35), transparent 70%), linear-gradient(165deg, #2b3a6c, #4466c0); }
+
+
+/* ============================================================
+   v74 · การ์ดวัดแบบเรียบ (สไตล์แอปปฏิทิน)
+   ไม่มีกล่องสี จุดสถานะ ป้ายแคปซูล หรือไอคอน
+   ใช้ตัวหนังสือ + เส้นบางจัดลำดับความสำคัญ
+   ============================================================ */
+.temple-card.tc,
+[data-theme="dark"] .temple-card.tc {
+    display: grid; grid-template-columns: 68px minmax(0, 1fr);
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(23,30,48,.04);
+    transition: border-color .2s var(--ease);
+}
+[data-theme="dark"] .temple-card.tc { box-shadow: none; }
+@media (hover: hover) { .temple-card.tc:hover { transform: none; box-shadow: 0 1px 2px rgba(23,30,48,.04); border-color: var(--border-2); } }
+
+/* คอลัมน์วันที่ */
+.tc-date {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 18px 0 16px;
+    border-right: 1px solid var(--border);
+    line-height: 1.15; text-align: center;
+}
+.tc-dow { font-size: 12px; font-weight: 500; color: var(--text-mute); }
+.sat .tc-dow { color: #3d63c9; }
+.sun .tc-dow { color: var(--gold-deep); }
+[data-theme="dark"] .sat .tc-dow { color: #9dbbff; }
+.tc-day {
+    margin-top: 4px;
+    font-size: 30px; font-weight: 600; letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums; color: var(--text);
+}
+.tc-mon { margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--text-sec); }
+
+/* เนื้อหา */
+.tc-main { min-width: 0; padding: 16px 18px 16px 16px; }
+.tc-top {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    font-size: 12.5px; line-height: 1.4; color: var(--text-mute);
+}
+.tc-when { font-weight: 500; white-space: nowrap; }
+.tc-no { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tc-no span { margin: 0 3px; opacity: .5; }
+.tc-temple {
+    margin-top: 6px;
+    font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em;
+    color: var(--text); text-wrap: balance;
+}
+.tc-monk { margin-top: 2px; font-size: 14px; line-height: 1.5; color: var(--text-sec); }
+.tc-topic {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 14px; line-height: 1.55; color: var(--text);
+}
+.tc .is-pending { color: var(--rose); }
+
+/* คิวถัดไป / วันนี้: เน้นแบบเรียบ ๆ ด้วยสีทอง */
+.temple-card.tc.timeline-next { border-color: color-mix(in oklab, var(--gold) 50%, transparent); box-shadow: 0 1px 2px rgba(23,30,48,.04); }
+.tc.timeline-next .tc-date {
+    background: color-mix(in oklab, var(--gold) 10%, var(--surface));
+    border-right-color: color-mix(in oklab, var(--gold) 30%, transparent);
+}
+.tc.timeline-next .tc-day { color: var(--gold-deep); }
+.tc.timeline-next .tc-when { color: var(--gold-deep); font-weight: 600; }
+
+/* ผ่านไปแล้ว */
+.temple-card.tc.timeline-past { opacity: 1; }
+.tc.timeline-past .tc-day, .tc.timeline-past .tc-temple { color: var(--text-sec); }
+.tc.timeline-past .tc-topic, .tc.timeline-past .tc-monk { color: var(--text-mute); }
+.tc.timeline-past .tc-dow { color: var(--text-mute); }
+
+@media (max-width: 380px) {
+    .temple-card.tc { grid-template-columns: 58px minmax(0, 1fr); }
+    .tc-day { font-size: 26px; }
+    .tc-main { padding: 14px 14px 14px 13px; }
+}

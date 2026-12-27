@@ -1131,38 +1131,38 @@ function buildTable(data) {
 
 function buildCard(item, dayClass, dayLabel) {
     const t = item.timelineStatus || getTimelineStatus(item.parsedDate, false);
-    const monk = item.monk === '-'
-        ? '<span class="info-text pending">รอลงชื่อพระอาจารย์</span>'
-        : `<span class="info-text">${esc(item.monk)}</span>`;
-    const topic = item.topic === '-'
-        ? '<span class="info-text pending">รอหัวข้อเทศน์</span>'
-        : `<span class="info-text">${esc(item.topic)}</span>`;
-
     const d = item.parsedDate;
-    const tile = d
-        ? `<span class="dt-day">${d.getDate()}</span><span class="dt-mon">${esc(thaiMonths[d.getMonth()])}</span>`
-        : '<span class="dt-day">?</span><span class="dt-mon">รอวัน</span>';
-    const when = [dayLabel, t.note].filter(Boolean).join(' · ');
+    const fullDate = item.date !== '-' ? item.date : 'ยังไม่ระบุวันที่';
 
-    return `<article class="temple-card ${dayClass} timeline-${t.key}">
-        <div class="card-top">
-            <div class="date-tile" title="${esc(item.date !== '-' ? item.date : 'ยังไม่ระบุวันที่')}">${tile}</div>
-            <div class="card-head">
-                <h3 class="temple-name">
-                    <span class="status-dot ${item.available ? 'empty' : 'filled'}" title="${item.available ? 'ยังว่าง' : 'ลงข้อมูลแล้ว'}"></span>
-                    ${esc(item.temple)}
-                </h3>
-                <span class="card-when">${esc(when || (item.date !== '-' ? item.date : 'ยังไม่ระบุวันที่'))}</span>
+    const date = d
+        ? `<span class="tc-dow">${esc(["อา.","จ.","อ.","พ.","พฤ.","ศ.","ส."][d.getDay()])}</span>
+           <span class="tc-day">${d.getDate()}</span>
+           <span class="tc-mon">${esc(thaiMonths[d.getMonth()])}</span>`
+        : '<span class="tc-dow">&nbsp;</span><span class="tc-day">–</span><span class="tc-mon">รอวันที่</span>';
+
+    let when;
+    if (t.key === 'next')      when = daysUntil(d) === 0 ? 'วันนี้' : `คิวถัดไป · ${t.note}`;
+    else if (t.key === 'past') when = 'ผ่านไปแล้ว';
+    else if (t.key === 'unknown') when = 'ยังไม่ระบุวันที่';
+    else                       when = t.note;
+
+    const monk = item.monk === '-'
+        ? '<p class="tc-monk is-pending">ยังไม่ลงชื่อพระอาจารย์</p>'
+        : `<p class="tc-monk">${esc(item.monk)}</p>`;
+    const topic = item.topic === '-'
+        ? '<p class="tc-topic is-pending">ยังไม่มีหัวข้อเทศน์</p>'
+        : `<p class="tc-topic">${esc(item.topic)}</p>`;
+
+    return `<article class="temple-card tc ${dayClass} timeline-${t.key}${item.available ? ' is-open' : ''}">
+        <div class="tc-date" title="${esc(fullDate)}">${date}</div>
+        <div class="tc-main">
+            <div class="tc-top">
+                <span class="tc-when">${esc(when)}</span>
+                <span class="tc-no">คิว ${esc(item.no)} <span aria-hidden="true">/</span> ครั้งที่ ${esc(item.time)}</span>
             </div>
-            <span class="timeline-badge ${t.key}" title="${esc(t.note)}"><i></i>${esc(t.label)}</span>
-        </div>
-        <div class="card-body">
-            <div class="info-row">${icon('user')}${monk}</div>
-            <div class="info-row">${icon('book')}${topic}</div>
-        </div>
-        <div class="card-footer">
-            <span class="round-label">คิวที่ <b class="round-num">${esc(item.no)}</b></span>
-            <span class="round-label">ครั้งที่ <b class="round-num">${esc(item.time)}</b></span>
+            <h3 class="tc-temple">${esc(item.temple)}</h3>
+            ${monk}
+            ${topic}
         </div>
     </article>`;
 }
