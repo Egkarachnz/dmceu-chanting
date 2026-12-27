@@ -1349,7 +1349,7 @@ checkDeepLink();
     a.textContent = '← กลับหน้าหลังบ้าน';
     a.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);' +
         'top:calc(env(safe-area-inset-top, 0px) + 10px);z-index:9999;padding:9px 18px;' +
-        'border-radius:999px;background:#c9a24a;color:#141a33;font:600 15px/1.2 "IBM Plex Sans Thai Looped",Kanit,sans-serif;' +
+        'border-radius:999px;background:#c9a24a;color:#141a33;font:600 15px/1.2 Anuphan,sans-serif;' +
         'text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)');
     document.body.appendChild(a);
 })();
