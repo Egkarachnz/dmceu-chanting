@@ -1964,3 +1964,83 @@ body::before {
     .rc-date b { font-size: 50px; }
     .rc-temple { font-size: 15.5px; }
 }
+
+
+/* ============================================================
+   v72 · ช่องค้นหา + ตัวกรองแบบโล่ง
+   เหลือแถวเดียว: ช่องค้นหา + ปุ่ม "ตัวกรอง"
+   แผงตัวกรองกางออกด้วย grid-template-rows 0fr → 1fr
+   ============================================================ */
+.controls { padding: 10px 0; }
+.controls.stuck { border-bottom-color: var(--glass-line); }
+.controls .wrap { display: block; }
+.search-row { gap: 8px; }
+.search-field { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.search-input {
+    height: 46px; border-radius: 14px;
+    box-shadow: none; background: var(--surface); border: 1px solid var(--border);
+}
+.search-input:focus { border-color: color-mix(in oklab, var(--gold) 55%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 14%, transparent); }
+
+.filter-btn {
+    position: relative; flex: none;
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 46px; padding: 0 15px;
+    border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 14.5px; font-weight: 500; color: var(--text-sec);
+    transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.filter-btn .ic { width: 18px; height: 18px; stroke-width: 2.1; }
+.filter-btn.has-filter, .filters-open .filter-btn { color: var(--text); border-color: var(--border-2); }
+.filters-open .filter-btn { background: var(--surface-3); }
+.fb-badge {
+    min-width: 19px; height: 19px; padding: 0 5px;
+    display: grid; place-items: center;
+    border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: var(--ink); color: var(--surface);
+}
+@media (max-width: 380px) { .fb-text { display: none; } .filter-btn { width: 46px; justify-content: center; padding: 0; } .fb-badge { position: absolute; top: -5px; right: -5px; } }
+
+/* แผงตัวกรอง (ปิดอยู่เป็นค่าเริ่มต้น) */
+.filter-panel {
+    display: grid; grid-template-rows: 0fr;
+    transition: grid-template-rows .32s var(--ease);
+}
+.filters-open .filter-panel { grid-template-rows: 1fr; }
+.fp-inner { min-height: 0; overflow: hidden; }
+.filters-open .fp-inner { overflow: visible; }
+
+.controls .filters {
+    display: flex; flex-direction: column; flex-wrap: nowrap; gap: 12px;
+    margin: 0; padding: 14px 2px 2px;
+    overflow: visible;
+}
+.controls .fgroup,
+.controls .fgroup + .fgroup {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 0; border: 0; background: none;
+}
+.fg-title { flex: 0 0 100%; margin-bottom: 1px; font-size: 12.5px; font-weight: 500; color: var(--text-mute); }
+.controls .fchip { height: 34px; padding: 0 14px; font-size: 13.5px; }
+.controls .meta-row {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+}
+
+/* ปุ่มสลับมุมมองซ้ำกับเมนูหลักแล้ว → ซ่อน */
+.view-toggle { display: none !important; }
+
+@media (min-width: 861px) {
+    .controls { padding: 12px 0; }
+    .search-row { max-width: 620px; }
+    .controls .filters { flex-direction: row; gap: 28px; }
+    .fg-title { flex: none; margin: 0 4px 0 0; }
+    .controls .meta-row { max-width: none; }
+}
+@media (max-width: 620px) {
+    .controls .fchip .lbl { display: none !important; }
+    .controls .fchip .lbl-sm { display: inline !important; }
+    .controls .fchip { padding: 0 12px; }
+}

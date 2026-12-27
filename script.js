@@ -661,6 +661,10 @@ function syncControls() {
         chip.classList.toggle('is-active', state[chip.dataset.filter] === chip.dataset.value);
     });
     $$('.vt-btn').forEach(b => b.classList.toggle('is-active', b.dataset.view === state.view));
+    const nActive = (state.status !== 'all') + (state.timeline !== 'all');
+    const badge = $('#filterBadge');
+    badge.textContent = nActive; badge.hidden = !nActive;
+    $('#filterBtn').classList.toggle('has-filter', nActive > 0);
     let nav = 'all';
     if (state.view === 'events') nav = 'events';
     else if (state.view === 'table') nav = 'table';
@@ -1313,6 +1317,17 @@ $$('.fchip').forEach(chip => {
 });
 
 $$('.vt-btn').forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)));
+
+/* ─── ปุ่มตัวกรอง: เปิด/ปิดแผงตัวกรอง ─── */
+function setFilterPanel(open) {
+    $('#controls').classList.toggle('filters-open', open);
+    $('#filterBtn').setAttribute('aria-expanded', String(open));
+}
+$('#filterBtn').addEventListener('click', () => setFilterPanel(!$('#controls').classList.contains('filters-open')));
+document.addEventListener('click', e => {
+    if (!$('#controls').classList.contains('filters-open')) return;
+    if (!e.target.closest('#controls')) setFilterPanel(false);
+});
 
 $$('.bn-item').forEach(btn => {
     btn.addEventListener('click', () => {

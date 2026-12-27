@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=71">
+<link rel="stylesheet" href="styles.css?v=72">
 
 <script>
 // Theme boot (before paint) — light | dark | auto
@@ -140,29 +140,42 @@
 <div class="controls" id="controls">
     <div class="wrap">
         <div class="search-row">
-            <span class="search-icon"><svg class="ic"><use href="#i-search"/></svg></span>
-            <input type="search" id="searchInput" class="search-input" enterkeyhint="search"
-                   placeholder="ค้นหาวัด, พระอาจารย์, หัวข้อ…" aria-label="ค้นหา">
-            <button class="search-clear" id="searchClear" type="button" hidden aria-label="ล้างคำค้นหา">
-                <svg class="ic"><use href="#i-close"/></svg>
+            <div class="search-field">
+                <span class="search-icon"><svg class="ic"><use href="#i-search"/></svg></span>
+                <input type="search" id="searchInput" class="search-input" enterkeyhint="search"
+                       placeholder="ค้นหาวัด, พระอาจารย์, หัวข้อ…" aria-label="ค้นหา">
+                <button class="search-clear" id="searchClear" type="button" hidden aria-label="ล้างคำค้นหา">
+                    <svg class="ic"><use href="#i-close"/></svg>
+                </button>
+            </div>
+            <button class="filter-btn" id="filterBtn" type="button" aria-expanded="false" aria-controls="filterPanel" aria-label="ตัวกรอง">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                <span class="fb-text">ตัวกรอง</span>
+                <span class="fb-badge" id="filterBadge" hidden></span>
             </button>
         </div>
-        <div class="filters">
+        <div class="filter-panel" id="filterPanel">
+            <div class="fp-inner">
+                <div class="filters">
             <div class="fgroup" role="group" aria-label="กรองตามสถานะข้อมูล">
+                <span class="fg-title">สถานะ</span>
                 <button class="fchip is-active" data-filter="status" data-value="all" type="button">ทั้งหมด</button>
                 <button class="fchip" data-filter="status" data-value="booked" type="button"><i class="dot ok"></i><span>ลงข้อมูลแล้ว</span></button>
                 <button class="fchip" data-filter="status" data-value="available" type="button"><i class="dot no"></i><span>ยังว่าง</span></button>
             </div>
             <div class="fgroup" role="group" aria-label="กรองตามช่วงเวลา">
+                <span class="fg-title">ช่วงเวลา</span>
                 <button class="fchip is-active" data-filter="timeline" data-value="all" type="button"><span class="lbl">ทุกช่วงเวลา</span><span class="lbl-sm">ทุกช่วง</span></button>
                 <button class="fchip" data-filter="timeline" data-value="upcoming" type="button">กำลังจะถึง</button>
                 <button class="fchip" data-filter="timeline" data-value="past" type="button"><span class="lbl">ผ่านไปแล้ว</span><span class="lbl-sm">ผ่านแล้ว</span></button>
                 <button class="fchip" data-filter="timeline" data-value="unknown" type="button">รอวันที่</button>
             </div>
         </div>
-        <div class="meta-row">
-            <span class="result-count" id="result-count"></span>
-            <span class="sync-note" id="sync-note"></span>
+                <div class="meta-row">
+                    <span class="result-count" id="result-count"></span>
+                    <span class="sync-note" id="sync-note"></span>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -285,6 +298,6 @@
 <!-- ─── TOAST ─── -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="script.js?v=71"></script>
+<script src="script.js?v=72"></script>
 </body>
 </html>
