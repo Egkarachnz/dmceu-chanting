@@ -262,7 +262,7 @@ function applyTheme(pref, announce) {
     const use = $('#theme-icon').querySelector('use');
     if (use) use.setAttribute('href', '#i-' + themeIcons[pref]);
     const meta = $('#meta-theme-color');
-    if (meta) meta.setAttribute('content', mode === 'dark' ? '#080b16' : '#141a33');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#13161d' : '#f2f4f7');
     if (announce) toast(themeNames[pref]);
 }
 
@@ -550,7 +550,9 @@ function renderStats(booked, available) {
 
     const pct = total ? Math.round((booked / total) * 100) : 0;
     $('#progress-fill').style.width = pct + '%';
+    $('#progress').style.setProperty('--p', pct);
     $('#progress').setAttribute('aria-valuenow', String(pct));
+    $('#ring-pct').textContent = pct + '%';
     $('#progress-note').textContent = total
         ? `ลงข้อมูลแล้ว ${pct}% · เหลืออีก ${available} คิวที่รอลงข้อมูล`
         : 'ยังไม่มีข้อมูล';
@@ -566,6 +568,15 @@ function animateNum(el, target) {
         if (p < 1) requestAnimationFrame(step);
     })(start);
 }
+
+/* ─── กล่องคิวยังว่าง: แตะแล้วกรองเฉพาะคิวที่ยังว่าง ─── */
+$('#openTile').addEventListener('click', () => {
+    const chip = document.querySelector('.fchip[data-filter="status"][data-value="available"]');
+    if (state.view === 'events') setView('cards');
+    if (chip) chip.click();
+    const list = $('#controls');
+    if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 /* ─── Next queue card ─── */
 function renderNext(ev) {

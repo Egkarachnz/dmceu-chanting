@@ -1494,3 +1494,298 @@ body {
     #scrollBtn { bottom: calc(var(--dock-h, 0px) + 32px); }
     .toast { bottom: calc(var(--dock-h, 0px) + 34px); }
 }
+
+
+/* ============================================================
+   v70 · Bento "โปร่ง สบายตา"
+   พื้นเทาหมอกอ่อน + การ์ดขาวขนาดต่างกันจัดเป็นตาราง bento
+   แสงพาสเทลจาง ๆ (มิ้นต์ ฟ้า เนย ชมพู) อยู่หลังการ์ด
+   CSS ใหม่: @property, conic-gradient, container queries,
+   color-mix(), :has(), text-wrap, scroll-driven animation
+   ============================================================ */
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+:root {
+    --bg:        #f2f4f7;
+    --bg-2:      #e8edf3;
+    --surface:   #ffffff;
+    --surface-2: #f6f8fa;
+    --surface-3: #eef1f5;
+    --border:    rgba(23,30,48,.07);
+    --border-2:  rgba(23,30,48,.12);
+    --text:      #171c2c;
+    --text-sec:  #535b70;
+    --text-mute: #8a92a6;
+    --ink:       #171c2c;
+    --gold:      #c3921f;
+    --gold-deep: #8a6510;
+    --rose:      #d9475c;
+    --mint:      #bfe8d4;
+    --sky:       #cfe0fb;
+    --butter:    #f7e5ad;
+    --blush:     #f6d5de;
+    --glow-a:    .9;
+    --tile-r:    28px;
+    --tile-shadow: 0 1px 2px rgba(23,30,48,.04), 0 18px 40px -22px rgba(23,30,48,.22);
+    --glass:       rgba(242,244,247,.74);
+    --glass-solid: rgba(246,247,250,.97);
+    --glass-line:  rgba(23,30,48,.07);
+}
+[data-theme="dark"] {
+    --bg:        #13161d;
+    --bg-2:      #181c25;
+    --surface:   #1b1f29;
+    --surface-2: #212633;
+    --surface-3: #272d3b;
+    --border:    rgba(255,255,255,.07);
+    --border-2:  rgba(255,255,255,.12);
+    --text:      #eef1f7;
+    --text-sec:  #a6adbd;
+    --text-mute: #727a8c;
+    --ink:       #eef1f7;
+    --gold:      #e2b850;
+    --gold-deep: #f0cd72;
+    --rose:      #ff8597;
+    --glow-a:    .14;
+    --tile-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 18px 40px -24px rgba(0,0,0,.6);
+    --glass:       rgba(19,22,29,.74);
+    --glass-solid: rgba(19,22,29,.97);
+    --glass-line:  rgba(255,255,255,.07);
+}
+
+/* พื้นหลัง: แสงพาสเทลจาง ๆ ลอยอยู่ด้านหลัง */
+body { background: var(--bg); }
+body::before {
+    content: ''; position: fixed; inset: -10vh -10vw auto; height: 90vh; z-index: -1; pointer-events: none;
+    opacity: var(--glow-a);
+    background:
+        radial-gradient(38vmax 26vmax at 12% 8%,  color-mix(in oklab, var(--mint) 70%, transparent), transparent 70%),
+        radial-gradient(34vmax 24vmax at 88% 4%,  color-mix(in oklab, var(--sky) 80%, transparent), transparent 70%),
+        radial-gradient(30vmax 22vmax at 70% 46%, color-mix(in oklab, var(--butter) 55%, transparent), transparent 70%);
+    filter: blur(20px);
+}
+.appbar.scrolled { box-shadow: 0 8px 30px -18px rgba(23,30,48,.3); }
+
+/* ─── Bento hero ─── */
+.hero.bento {
+    margin: 0; padding: 12px var(--pad) 4px;
+    background: none; overflow: visible; isolation: auto;
+}
+.hero.bento::after { display: none; }
+.bento-grid {
+    max-width: var(--wrap); margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.tile {
+    position: relative; overflow: hidden; isolation: isolate;
+    container-type: inline-size;
+    padding: 18px;
+    border-radius: var(--tile-r);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--tile-shadow);
+    color: var(--text);
+    text-align: left;
+    animation: tile-in .6s var(--ease) both;
+}
+.tile:nth-child(2) { animation-delay: .06s; }
+.tile:nth-child(3) { animation-delay: .12s; }
+.tile:nth-child(4) { animation-delay: .18s; }
+@keyframes tile-in { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+
+/* ชิ้นแนะนำ: ชื่อหน้า + ดวงแก้วเรืองแสงจาง ๆ ที่มุม */
+.tile-intro { grid-column: 1 / -1; padding: 20px 20px 22px; }
+.tile-intro::after {
+    content: ''; position: absolute; z-index: -1; pointer-events: none;
+    width: 62cqi; aspect-ratio: 1; right: -18cqi; top: -26cqi; border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%,
+        color-mix(in oklab, var(--butter) 95%, white) 0,
+        color-mix(in oklab, var(--butter) 60%, transparent) 30%,
+        color-mix(in oklab, var(--mint) 35%, transparent) 55%, transparent 72%);
+    opacity: calc(var(--glow-a) + .1);
+}
+.bento .season-badge {
+    padding: 5px 12px; font-size: 12.5px; font-weight: 500;
+    background: color-mix(in oklab, var(--gold) 13%, transparent);
+    border: 0; color: var(--gold-deep);
+}
+.bento .hero-title {
+    margin-top: 14px;
+    font-family: var(--f-display);
+    font-size: clamp(30px, 11.5cqi, 56px);
+    font-weight: 700; line-height: 1.16; letter-spacing: -.025em;
+    color: var(--text); background: none; -webkit-background-clip: border-box; background-clip: border-box;
+    text-wrap: balance;
+}
+.bento .hero-sub { display: block; margin-top: 6px; font-size: 14.5px; color: var(--text-sec); }
+.bento .hero-date {
+    display: inline-flex; margin-top: 16px; padding: 7px 13px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 13.5px; color: var(--text-sec);
+}
+.bento .hero-date .ic { color: var(--gold); }
+
+/* ชิ้นคิวถัดไป: พื้นไล่สีมิ้นต์-ฟ้าแบบนุ่ม */
+.bento .tile-next.next-card,
+.bento .tile-next.next-card.is-today {
+    grid-column: 1 / -1;
+    margin: 0; padding: 18px 18px 20px;
+    border-radius: var(--tile-r);
+    color: var(--text);
+    border: 1px solid var(--border);
+    box-shadow: var(--tile-shadow);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    background:
+        radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--mint) calc(var(--glow-a) * 100%), transparent), transparent 60%),
+        radial-gradient(110% 90% at 100% 100%, color-mix(in oklab, var(--sky) calc(var(--glow-a) * 100%), transparent), transparent 60%),
+        var(--surface);
+}
+.bento .tile-next.next-card.is-today {
+    background:
+        radial-gradient(120% 90% at 0% 0%, color-mix(in oklab, var(--butter) calc(var(--glow-a) * 110%), transparent), transparent 62%),
+        radial-gradient(110% 90% at 100% 100%, color-mix(in oklab, var(--blush) calc(var(--glow-a) * 100%), transparent), transparent 60%),
+        var(--surface);
+    border-color: color-mix(in oklab, var(--gold) 35%, transparent);
+}
+.bento .tile-next.next-card .next-label {
+    font-size: 13.5px; font-weight: 500; letter-spacing: 0; text-transform: none;
+    color: var(--text-sec);
+}
+.bento .tile-next.next-card .next-count {
+    font-size: 12.5px; font-weight: 500; padding: 5px 12px;
+    background: var(--ink); color: var(--surface); border: 0;
+}
+.bento .tile-next .next-title {
+    margin: 10px 0 14px;
+    font-size: clamp(22px, 7.4cqi, 34px); font-weight: 700; line-height: 1.3; letter-spacing: -.015em;
+    color: var(--text); text-wrap: balance;
+}
+.bento .tile-next .chip {
+    padding: 6px 12px; font-size: 13.5px;
+    background: color-mix(in oklab, var(--surface) 72%, transparent);
+    border: 1px solid var(--border); color: var(--text);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.bento .tile-next .chip .ic { color: var(--gold); }
+.bento .tile-next .chip .pending { color: var(--rose); }
+
+/* ชิ้นความคืบหน้า: วงแหวน conic-gradient ที่ขยับด้วย @property */
+.tile-progress { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.ring {
+    position: relative; width: 62px; aspect-ratio: 1;
+    display: grid; place-items: center;
+    transition: --p 1.1s var(--ease);
+}
+.ring::before {
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(var(--gold) calc(var(--p) * 1%), var(--surface-3) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+}
+.ring-pct { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.tile-num { line-height: 1; font-variant-numeric: tabular-nums; }
+.tile-num b { font-size: clamp(30px, 22cqi, 44px); font-weight: 700; letter-spacing: -.03em; color: var(--text); }
+.tile-num > span { font-size: 17px; font-weight: 500; color: var(--text-mute); margin-left: 2px; }
+.tile-cap { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--text-sec); }
+
+/* ชิ้นคิวยังว่าง: แตะเพื่อกรอง */
+.tile-open {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    min-height: 100%; cursor: pointer; font: inherit;
+    background:
+        radial-gradient(110% 80% at 100% 0%, color-mix(in oklab, var(--blush) calc(var(--glow-a) * 100%), transparent), transparent 65%),
+        var(--surface);
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.tile-open .tile-num b { color: var(--rose); }
+.tile-go {
+    position: absolute; right: 14px; bottom: 14px;
+    width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-sec);
+    transition: transform .25s var(--ease);
+}
+.tile-go .ic { width: 16px; height: 16px; }
+.tile-open:active { transform: scale(.98); }
+@media (hover: hover) {
+    .tile-open:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgba(23,30,48,.04), 0 24px 44px -22px rgba(23,30,48,.3); }
+    .tile-open:hover .tile-go { transform: translateX(2px); }
+}
+.tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* ─── แถบค้นหา + ตัวกรอง ─── */
+.search-input { background: var(--surface); border: 1px solid var(--border); box-shadow: var(--tile-shadow); }
+.fchip { background: var(--surface); border-color: var(--border); }
+.fchip.is-active,
+[data-theme="dark"] .fchip.is-active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+/* ─── หัวสัปดาห์ + การ์ดวัด ─── */
+.week-label { font-weight: 600; }
+.week-count { background: var(--surface); border-color: var(--border); }
+.temple-card,
+[data-theme="dark"] .temple-card {
+    border-radius: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--tile-shadow);
+}
+.temple-name { font-weight: 600; letter-spacing: -.01em; }
+.date-tile { border-radius: 16px; }
+.sat .date-tile { background: color-mix(in oklab, var(--sky) 75%, var(--surface)); color: #2f5bc4; }
+.sun .date-tile { background: color-mix(in oklab, var(--butter) 75%, var(--surface)); color: var(--gold-deep); }
+[data-theme="dark"] .sat .date-tile { background: rgba(120,160,255,.14); color: #9dbbff; }
+[data-theme="dark"] .sun .date-tile { background: rgba(240,205,114,.13); color: var(--gold-deep); }
+.sat.timeline-next .date-tile { background: #3d6ae0; color: #fff; }
+.sun.timeline-next .date-tile { background: var(--gold); color: #1f1705; }
+.card-footer { border-top: 1px solid var(--border); }
+
+/* การ์ดค่อย ๆ ชัดขึ้นเมื่อเลื่อนเข้ามาในจอ (scroll-driven animation) */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .temple-card {
+            animation: card-reveal linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 55%;
+        }
+        @keyframes card-reveal { from { opacity: .35; transform: translateY(14px) scale(.98); } }
+    }
+}
+
+/* ─── เมนูล่าง ─── */
+.bottom-nav { box-shadow: 0 14px 36px -16px rgba(23,30,48,.35); }
+.bn-item.is-active { color: var(--ink); }
+[data-theme="dark"] .bn-item.is-active { color: var(--gold-deep); }
+
+/* ─── คอมพิวเตอร์: bento 4 คอลัมน์ ─── */
+@media (min-width: 861px) {
+    .hero.bento { padding: 22px var(--pad) 8px; }
+    .bento-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .tile { padding: 24px; }
+    .tile-intro { grid-column: 1 / 3; grid-row: 1 / 3; padding: 32px; display: flex; flex-direction: column; justify-content: center; }
+    .bento .tile-next.next-card, .bento .tile-next.next-card.is-today { grid-column: 3 / 5; padding: 24px; }
+    .bento-grid:has(.tile-next:not(.visible)) .tile-intro { grid-row: auto; }
+    .ring { width: 70px; }
+}
+
+/* ─── ส่วนท้าย: การ์ดสว่างแทนแถบกรมท่า ─── */
+.site-footer {
+    max-width: calc(var(--wrap) - 2 * var(--pad));
+    margin: 34px var(--pad) 0; padding: 28px 20px 30px;
+    border-radius: var(--tile-r);
+    background:
+        radial-gradient(70% 90% at 50% 0%, color-mix(in oklab, var(--butter) calc(var(--glow-a) * 70%), transparent), transparent 70%),
+        var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--tile-shadow);
+    color: var(--text-sec);
+}
+@media (min-width: 1272px) { .site-footer { margin-inline: auto; } }
+.footer-mark { box-shadow: 0 10px 24px -10px rgba(23,30,48,.35); }
+.site-footer span { color: var(--gold-deep); font-weight: 500; }
+.site-footer .copy { color: var(--text-mute); }
+.site-stat { background: var(--surface-2); border-color: var(--border); color: var(--text-sec); }
+.site-stat .ic { color: var(--gold); }
+.site-stat b { color: var(--text); }
+
+#scrollBtn, [data-theme="dark"] #scrollBtn { background: var(--ink); color: var(--surface); border: 0; }
+@media (min-width: 861px) { .tile-intro { align-items: flex-start; } }
