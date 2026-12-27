@@ -780,13 +780,21 @@ function buildCardSections(data) {
             ? `${g.satDate.getDate()}–${sun.getDate()} ${thaiMonths[sun.getMonth()]} ${sun.getFullYear() + 543}`
             : `${g.satDate.getDate()} ${thaiMonths[g.satDate.getMonth()]} – ${sun.getDate()} ${thaiMonths[sun.getMonth()]} ${sun.getFullYear() + 543}`;
 
-        html += `<section class="week-section">
-            <div class="week-header">
-                <span class="week-label">${esc(range)}</span>
-                <span class="week-line"></span>
-                <span class="week-count">${items.length} คิว</span>
-            </div>
-            <div class="weekend-pair">
+        const st = items.map(it => it.timelineStatus || getTimelineStatus(it.parsedDate, false));
+        let note = '', mod = '';
+        const nx = items.find((it, i) => st[i].key === 'next');
+        if (nx) { note = daysUntil(nx.parsedDate) === 0 ? 'วันนี้' : 'คิวถัดไป'; mod = ' is-current'; }
+        else if (st.every(x => x.key === 'past')) { note = 'ผ่านไปแล้ว'; mod = ' is-past'; }
+        else { const f = st.find(x => x.key === 'future'); note = f ? f.note : ''; }
+        const yr = sun.getFullYear() + 543;
+        const rangeShort = range.replace(' ' + yr, '');
+
+        html += `<section class="week-section wk${mod}">
+            <header class="wk-head">
+                <span class="wk-range">${esc(rangeShort)} <span class="wk-yr">${yr}</span></span>
+                ${note ? `<span class="wk-note">${esc(note)}</span>` : ''}
+            </header>
+            <div class="wk-days">
                 ${g.sat ? buildCard(g.sat, 'sat', 'วันเสาร์') : ''}
                 ${g.sun ? buildCard(g.sun, 'sun', 'วันอาทิตย์') : ''}
             </div>
@@ -795,13 +803,12 @@ function buildCardSections(data) {
 
     if (others.length) {
         others.sort((a, b) => (+a.no || 0) - (+b.no || 0));
-        html += `<section class="week-section is-others">
-            <div class="week-header">
-                <span class="week-label">รายการอื่น ๆ</span>
-                <span class="week-line"></span>
-                <span class="week-count">${others.length} คิว</span>
-            </div>
-            <div class="card-grid">
+        html += `<section class="week-section wk is-others">
+            <header class="wk-head">
+                <span class="wk-range">รายการอื่น ๆ</span>
+                <span class="wk-note">${others.length} คิว</span>
+            </header>
+            <div class="wk-days">
                 ${others.map(it => buildCard(it, 'other', it.dayOfWeek !== null ? thaiDays[it.dayOfWeek] : '')).join('')}
             </div>
         </section>`;
@@ -1147,12 +1154,6 @@ function buildCard(item, dayClass, dayLabel) {
            <span class="tc-mon">${esc(thaiMonths[d.getMonth()])}</span>`
         : '<span class="tc-dow">&nbsp;</span><span class="tc-day">–</span><span class="tc-mon">รอวันที่</span>';
 
-    let when;
-    if (t.key === 'next')      when = daysUntil(d) === 0 ? 'วันนี้' : `คิวถัดไป · ${t.note}`;
-    else if (t.key === 'past') when = 'ผ่านไปแล้ว';
-    else if (t.key === 'unknown') when = 'ยังไม่ระบุวันที่';
-    else                       when = t.note;
-
     const monk = item.monk === '-'
         ? '<p class="tc-monk is-pending">ยังไม่ลงชื่อพระอาจารย์</p>'
         : `<p class="tc-monk">${esc(item.monk)}</p>`;
@@ -1163,13 +1164,11 @@ function buildCard(item, dayClass, dayLabel) {
     return `<article class="temple-card tc ${dayClass} timeline-${t.key}${item.available ? ' is-open' : ''}">
         <div class="tc-date" title="${esc(fullDate)}">${date}</div>
         <div class="tc-main">
-            <div class="tc-top">
-                <span class="tc-when">${esc(when)}</span>
-                <span class="tc-no">คิว ${esc(item.no)} <span aria-hidden="true">/</span> ครั้งที่ ${esc(item.time)}</span>
-            </div>
+            ${t.key === 'next' ? `<span class="tc-flag">${daysUntil(d) === 0 ? 'สวดมนต์วันนี้' : 'คิวถัดไป'}</span>` : ''}
             <h3 class="tc-temple">${esc(item.temple)}</h3>
             ${monk}
             ${topic}
+            <p class="tc-meta">คิว ${esc(item.no)}<span class="tc-sep"></span>ครั้งที่ ${esc(item.time)}</p>
         </div>
     </article>`;
 }

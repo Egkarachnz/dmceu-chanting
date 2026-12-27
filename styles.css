@@ -2275,3 +2275,55 @@ body { padding-bottom: 0; }
     .sheet .row.t-next td { background: none; }
 }
 @media (max-width: 719px) { .sheet .row td { padding: 0; background: none; } .sheet .c-date { width: auto; } }
+
+
+/* ============================================================
+   v78 · รายการคิว: 1 สุดสัปดาห์ = 1 แถว อ่านจากบนลงล่างทางเดียว
+   ป้ายสัปดาห์อยู่ซ้าย (มือถืออยู่บน) · เสาร์ช่องซ้าย อาทิตย์ช่องขวาเสมอ
+   ============================================================ */
+@media (min-width: 1500px) {
+    .weeks { display: block; }
+}
+.wk { margin: 0; padding: 18px 0 20px; border-top: 1px solid var(--border); }
+.weeks > .wk:first-child, .past-block .weeks > .wk:first-child { border-top: 0; padding-top: 4px; }
+.wk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.wk-range { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -.005em; white-space: nowrap; }
+.wk-yr { font-weight: 400; color: var(--text-mute); font-size: 14px; }
+.wk-note { font-size: 13.5px; color: var(--text-mute); white-space: nowrap; }
+.wk.is-current .wk-note {
+    color: var(--gold-deep); font-weight: 600;
+    background: color-mix(in oklab, var(--gold) 14%, transparent);
+    padding: 3px 10px; border-radius: 999px;
+}
+.wk.is-past .wk-range { color: var(--text-sec); }
+.wk-days { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+
+/* การ์ด: ชื่อวัดเด่นสุด ที่เหลือเบาลง */
+.tc-flag {
+    display: inline-block; margin-bottom: 4px;
+    font-size: 12.5px; font-weight: 600; color: var(--gold-deep);
+}
+.tc-main { padding: 16px 18px; display: flex; flex-direction: column; }
+.tc-temple { margin-top: 0; }
+.tc-meta {
+    margin-top: auto; padding-top: 10px;
+    font-size: 12.5px; color: var(--text-mute); font-variant-numeric: tabular-nums;
+}
+.tc-sep { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .6; margin: 0 8px; vertical-align: middle; }
+.tc-topic { margin-top: 10px; padding-top: 10px; }
+
+@media (min-width: 720px) {
+    .wk-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wk-days > .tc.sat { grid-column: 1; }
+    .wk-days > .tc.sun { grid-column: 2; }
+    .wk.is-others .wk-days > .tc { grid-column: auto; }
+}
+@media (min-width: 1024px) {
+    .wk { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; padding: 22px 0; }
+    .weeks > .wk:first-child { padding-top: 6px; }
+    .wk-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; margin: 0; padding-top: 14px; }
+    .wk-range { font-size: 17px; }
+}
+@media (min-width: 1500px) {
+    .wk { grid-template-columns: 240px minmax(0, 1fr); gap: 32px; }
+}
