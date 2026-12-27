@@ -553,6 +553,7 @@ function renderStats(booked, available) {
     $('#progress').style.setProperty('--p', pct);
     $('#progress').setAttribute('aria-valuenow', String(pct));
     $('#ring-pct').textContent = pct + '%';
+    $('#stage-open').hidden = !available;
     $('#progress-note').textContent = total
         ? `ลงข้อมูลแล้ว ${pct}% · เหลืออีก ${available} คิวที่รอลงข้อมูล`
         : 'ยังไม่มีข้อมูล';
@@ -569,17 +570,48 @@ function animateNum(el, target) {
     })(start);
 }
 
-/* ─── กล่องคิวยังว่าง: แตะแล้วกรองเฉพาะคิวที่ยังว่าง ─── */
-$('#openTile').addEventListener('click', () => {
-    const chip = document.querySelector('.fchip[data-filter="status"][data-value="available"]');
-    if (state.view === 'events') setView('cards');
-    if (chip) chip.click();
-    const list = $('#controls');
-    if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+/* ─── ปุ่มหลักบนส่วนหัว: เลื่อนลงไปที่ตาราง ─── */
+$('#stageCta').addEventListener('click', () => {
+    const el = $('#controls');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+
+/* ─── แถวการ์ดโค้ง: คิวที่ผ่านมา 2 คิว + คิวถัดไป (ตรงกลาง) + คิวต่อ ๆ ไป ─── */
+function renderReel(next) {
+    const reel = $('#reel');
+    if (!reel) return;
+    const dated = allData.filter(it => it.parsedDate).sort((a, b) => a.parsedDate - b.parsedDate);
+    if (!dated.length) { reel.innerHTML = ''; return; }
+    let idx = next ? dated.indexOf(next) : dated.length - 1;
+    if (idx < 0) idx = dated.length - 1;
+    const from = Math.max(0, idx - 2), to = Math.min(dated.length, idx + 5);
+    const items = dated.slice(from, to);
+
+    reel.innerHTML = items.map(it => {
+        const d = it.parsedDate;
+        const t = it.timelineStatus || {};
+        const isNext = next && it === next;
+        const days = daysUntil(d);
+        const tag = isNext ? (days === 0 ? 'คิวสวดมนต์วันนี้' : `คิวถัดไป · ${relativeNote(days)}`)
+                  : (t.key === 'past' ? 'ผ่านไปแล้ว' : relativeNote(days));
+        const tone = d.getDay() === 6 ? 'sat' : 'sun';
+        const monk = it.monk === '-' ? '<span class="pending">รอลงชื่อพระอาจารย์</span>' : esc(it.monk);
+        return `<article class="reel-card ${tone}${isNext ? ' is-next' : ''}${t.key === 'past' ? ' is-past' : ''}" data-no="${esc(it.no)}">
+            <span class="rc-tag">${esc(tag)}</span>
+            <span class="rc-date"><b>${d.getDate()}</b><small>${esc(thaiMonths[d.getMonth()])} · ${esc(thaiDays[d.getDay()].replace('วัน', ''))}</small></span>
+            <span class="rc-body"><strong class="rc-temple">${esc(it.temple)}</strong><span class="rc-monk">${monk}</span></span>
+        </article>`;
+    }).join('');
+
+    const center = reel.querySelector('.is-next') || reel.lastElementChild;
+    requestAnimationFrame(() => {
+        if (center) reel.scrollLeft = center.offsetLeft - (reel.clientWidth - center.offsetWidth) / 2;
+    });
+}
 
 /* ─── Next queue card ─── */
 function renderNext(ev) {
+    renderReel(ev);
     const card = $('#next-queue-banner');
     if (!ev) { card.classList.remove('visible'); return; }
 

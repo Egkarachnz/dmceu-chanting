@@ -1789,3 +1789,178 @@ body::before {
 
 #scrollBtn, [data-theme="dark"] #scrollBtn { background: var(--ink); color: var(--surface); border: 0; }
 @media (min-width: 861px) { .tile-intro { align-items: flex-start; } }
+
+
+/* ============================================================
+   v71 · ส่วนหัวมินิมอล + แถวการ์ดโค้ง
+   หัวข้อใหญ่กลางหน้า ปุ่มเดียว แล้วตามด้วยแถวการ์ดคิว
+   ที่เอียงเป็นแนวโค้งเมื่อเลื่อน (scroll-driven: view(inline))
+   ============================================================ */
+
+/* ─── แถบบน: โลโก้ซ้าย · เมนูกลาง (คอม) · ปุ่มขวา ─── */
+#refreshBtn { display: none; }
+.appbar, .appbar.scrolled { background: var(--glass); }
+.brand-mark { width: 36px; height: 36px; border-radius: 10px; box-shadow: none; }
+.top-nav { display: none; }
+@media (max-width: 860px) { .brand-text small { display: none; } }
+
+@media (min-width: 861px) {
+    .top-nav {
+        display: flex; align-items: center; gap: 2px;
+        margin: 0 auto; padding: 4px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--surface) 70%, transparent);
+        border: 1px solid var(--border);
+    }
+    .top-nav .bn-item {
+        flex: none; flex-direction: row; gap: 8px;
+        height: 34px; padding: 0 15px;
+        border-radius: 999px;
+        font-size: 13.5px; font-weight: 500; color: var(--text-mute);
+        transition: color .2s var(--ease), background .2s var(--ease);
+    }
+    .top-nav .bn-item::before,
+    .top-nav .bn-item.is-active::before {
+        content: ''; position: static; inset: auto; z-index: auto;
+        width: 4px; height: 4px; border-radius: 50%;
+        background: currentColor; opacity: .45;
+    }
+    .top-nav .bn-item:hover { color: var(--text); }
+    .top-nav .bn-item.is-active,
+    [data-theme="dark"] .top-nav .bn-item.is-active { color: var(--text); background: var(--surface); box-shadow: 0 1px 3px rgba(23,30,48,.08); }
+    .top-nav .bn-item.is-active::before { opacity: 1; background: var(--gold); }
+}
+
+/* ─── ส่วนหัว ─── */
+.hero.stage {
+    margin: 0; padding: 38px 0 6px;
+    background: none; overflow: hidden; isolation: auto;
+    text-align: center;
+}
+.hero.stage::after { display: none; }
+.stage-head { max-width: 680px; margin: 0 auto; padding: 0 var(--pad); }
+.stage-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 500; color: var(--text-mute);
+}
+.stage-eyebrow::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold); box-shadow: 0 0 0 4px color-mix(in oklab, var(--gold) 18%, transparent);
+}
+.stage .hero-title {
+    margin-top: 12px;
+    font-family: var(--f-display);
+    font-size: clamp(38px, 11vw, 76px);
+    font-weight: 600; line-height: 1.1; letter-spacing: -.035em;
+    color: var(--text); background: none;
+    -webkit-background-clip: border-box; background-clip: border-box;
+    text-wrap: balance;
+}
+.stage-sub {
+    max-width: 30em; margin: 14px auto 0;
+    font-size: 15px; line-height: 1.6; color: var(--text-sec);
+    text-wrap: pretty;
+}
+.stage-sub b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.stage-open b { color: var(--rose); }
+.stage-actions { margin-top: 22px; display: flex; justify-content: center; }
+.stage-cta {
+    height: 46px; padding: 0 26px;
+    border-radius: 14px;
+    background: var(--ink); color: var(--surface);
+    font-size: 15px; font-weight: 500;
+    box-shadow: 0 10px 24px -12px rgba(23,30,48,.5);
+    transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+.stage-cta:active { transform: scale(.97); }
+@media (hover: hover) { .stage-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -12px rgba(23,30,48,.55); } }
+.stage-cta:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* ─── แถวการ์ดโค้ง ─── */
+.reel {
+    --cw: min(64vw, 250px);
+    display: flex; gap: 14px;
+    margin-top: 30px;
+    padding: 18px calc(50% - var(--cw) / 2) 30px;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    perspective: 1100px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    outline: none;
+}
+.reel::-webkit-scrollbar { display: none; }
+.reel:empty { display: none; }
+
+.reel-card {
+    flex: 0 0 var(--cw);
+    aspect-ratio: 4 / 5;
+    scroll-snap-align: center;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    padding: 18px;
+    border-radius: 26px;
+    text-align: left; color: #1c2236;
+    background: linear-gradient(165deg, #e6eefc 0%, #c4d6f6 100%);
+    box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 22px 40px -24px rgba(23,30,48,.35);
+    transform-origin: center;
+}
+.reel-card.sun { background: linear-gradient(165deg, #fcf3d9 0%, #f2d993 100%); }
+.reel-card.is-next {
+    color: #fff;
+    background:
+        radial-gradient(90% 60% at 80% 0%, rgba(240,205,114,.55), transparent 70%),
+        linear-gradient(165deg, #26335f 0%, #3c5bb0 100%);
+    box-shadow: 0 26px 50px -22px rgba(38,51,95,.6);
+}
+.reel-card.is-past { filter: saturate(.55); opacity: .75; }
+
+.rc-tag {
+    align-self: flex-start;
+    padding: 5px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    background: rgba(255,255,255,.62); color: inherit;
+}
+.reel-card.is-next .rc-tag { background: rgba(255,255,255,.16); color: #ffe3a0; }
+.rc-date { display: flex; flex-direction: column; line-height: 1; }
+.rc-date b { font-size: 60px; font-weight: 600; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.rc-date small { margin-top: 6px; font-size: 14px; font-weight: 500; opacity: .7; }
+.rc-body { display: flex; flex-direction: column; gap: 3px; }
+.rc-temple {
+    font-size: 16.5px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.rc-monk { font-size: 13px; opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-monk .pending { color: #c0364b; opacity: 1; }
+.reel-card.is-next .rc-monk .pending { color: #ffb3bd; }
+
+[data-theme="dark"] .reel-card { color: var(--text); background: linear-gradient(165deg, rgba(120,160,255,.16), rgba(120,160,255,.07)); box-shadow: 0 1px 0 rgba(255,255,255,.05) inset; }
+[data-theme="dark"] .reel-card.sun { background: linear-gradient(165deg, rgba(240,205,114,.16), rgba(240,205,114,.06)); }
+[data-theme="dark"] .reel-card.is-next { color: #fff; background: radial-gradient(90% 60% at 80% 0%, rgba(240,205,114,.35), transparent 70%), linear-gradient(165deg, #2b3a6c, #4466c0); }
+[data-theme="dark"] .rc-tag { background: rgba(255,255,255,.08); }
+
+/* เอียงการ์ดตามตำแหน่งที่เลื่อน: ขวาเอียงเข้า · กลางตั้งตรง · ซ้ายเอียงออก */
+@supports (animation-timeline: view(inline)) {
+    @media (prefers-reduced-motion: no-preference) {
+        .reel-card {
+            animation: reel-tilt linear both;
+            animation-timeline: view(inline);
+        }
+        @keyframes reel-tilt {
+            0%   { transform: rotateY(26deg) scale(.84); opacity: .55; }
+            50%  { transform: none; opacity: 1; }
+            100% { transform: rotateY(-26deg) scale(.84); opacity: .55; }
+        }
+    }
+}
+
+@media (min-width: 861px) {
+    .hero.stage { padding: 72px 0 10px; }
+    .stage-sub { font-size: 16.5px; }
+    .reel { --cw: 236px; margin-top: 40px; gap: 18px; }
+}
+@media (max-width: 860px) {
+    .reel { --cw: min(54vw, 240px); gap: 10px; margin-top: 26px; }
+    .reel-card { padding: 16px; border-radius: 24px; }
+    .rc-date b { font-size: 50px; }
+    .rc-temple { font-size: 15.5px; }
+}

@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=70">
+<link rel="stylesheet" href="styles.css?v=71">
 
 <script>
 // Theme boot (before paint) — light | dark | auto
@@ -85,6 +85,13 @@
                 <small>บ้านกัลยาณมิตรทวีปยุโรป · ซีซั่น 16</small>
             </span>
         </div>
+        <nav class="top-nav" aria-label="เมนูหลัก (คอมพิวเตอร์)">
+            <button class="bn-item is-active" data-nav="all" type="button"><span>ทั้งหมด</span></button>
+            <button class="bn-item" data-nav="upcoming" type="button"><span>กำลังจะถึง</span></button>
+            <button class="bn-item" data-nav="available" type="button"><span>ยังว่าง</span></button>
+            <button class="bn-item" data-nav="table" type="button"><span>ภาพรวม</span></button>
+            <button class="bn-item" data-nav="events" type="button"><span>กิจกรรม</span></button>
+        </nav>
         <div class="appbar-actions">
             <div class="clock-chip" title="เวลาปัจจุบัน">
                 <span class="live-dot"></span>
@@ -103,47 +110,30 @@
 
 <main id="top">
 
-<!-- ─── HERO (bento) ─── -->
-<section class="hero bento" aria-label="ภาพรวมซีซั่น">
-    <div class="bento-grid">
-        <article class="tile tile-intro">
-            <span class="season-badge"><svg class="ic"><use href="#i-spark"/></svg> <span id="season-range">ซีซั่นที่ 16</span></span>
-            <h1 class="hero-title">ตารางวัด<wbr>นำสวดมนต์</h1>
-            <p class="hero-sub">บ้านกัลยาณมิตรทวีปยุโรป ซีซั่นที่ 16</p>
-            <p class="hero-date"><svg class="ic"><use href="#i-calendar"/></svg> <span id="live-date-hero">กำลังโหลด…</span></p>
-        </article>
-
-        <article class="tile tile-next next-card" id="next-queue-banner">
-            <div class="next-head">
-                <span class="next-label"><span class="live-dot"></span> <span id="nq-label">คิวสวดมนต์ถัดไป</span></span>
-                <span class="next-count" id="nq-countdown"></span>
-            </div>
-            <h2 class="next-title" id="nq-temple">–</h2>
-            <div class="next-meta">
-                <span class="chip"><svg class="ic"><use href="#i-calendar"/></svg> <span id="nq-date">–</span></span>
-                <span class="chip"><svg class="ic"><use href="#i-user"/></svg> <span id="nq-monk">–</span></span>
-                <span class="chip" id="nq-no-container" hidden></span>
-            </div>
-        </article>
-
-        <article class="tile tile-progress">
-            <div class="ring" role="progressbar" aria-label="ความคืบหน้าการลงข้อมูล" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
-                <span class="ring-pct" id="ring-pct">0%</span>
-                <div class="progress-fill" id="progress-fill" hidden></div>
-            </div>
-            <div class="tile-text">
-                <p class="tile-num"><b id="stat-booked">–</b><span>/<span id="stat-total">–</span></span></p>
-                <p class="tile-cap">คิวที่วัดลงข้อมูลแล้ว</p>
-            </div>
-            <p class="progress-note sr-only" id="progress-note">กำลังโหลดข้อมูล…</p>
-        </article>
-
-        <button class="tile tile-open" id="openTile" type="button" aria-label="ดูคิวที่ยังว่าง">
-            <span class="tile-num"><b id="stat-available">–</b></span>
-            <span class="tile-cap">คิวยังว่าง<br>รอวัดลงข้อมูล</span>
-            <span class="tile-go" aria-hidden="true"><svg class="ic"><use href="#i-chev-right"/></svg></span>
-        </button>
+<!-- ─── HERO (มินิมอล + แถวการ์ดโค้ง) ─── -->
+<section class="hero stage" aria-label="ภาพรวมซีซั่น">
+    <div class="stage-head">
+        <p class="stage-eyebrow"><span id="season-range">ซีซั่นที่ 16</span></p>
+        <h1 class="hero-title">ตารางวัด<wbr>นำสวดมนต์</h1>
+        <p class="stage-sub">บ้านกัลยาณมิตรทวีปยุโรป<br>ลงข้อมูลแล้ว <b id="stat-booked">–</b> จาก <b id="stat-total">–</b> คิว<span class="stage-open" id="stage-open"> · ยังว่าง <b id="stat-available">–</b> คิว</span></p>
+        <div class="stage-actions">
+            <button class="stage-cta" id="stageCta" type="button">ดูตารางทั้งหมด</button>
+        </div>
+        <div hidden>
+            <span id="live-date-hero"></span>
+            <div id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div>
+            <span id="ring-pct"></span><span id="progress-note"></span>
+        </div>
     </div>
+
+    <!-- แถวการ์ดคิวที่กำลังจะถึง (คิวถัดไปอยู่ตรงกลาง) -->
+    <div class="reel" id="reel" aria-label="คิวที่กำลังจะถึง" tabindex="0"></div>
+
+    <!-- ข้อมูลคิวถัดไป (ใช้ภายในสคริปต์) -->
+    <article class="next-card" id="next-queue-banner" hidden>
+        <span id="nq-label"></span><span id="nq-countdown"></span>
+        <span id="nq-temple"></span><span id="nq-date"></span><span id="nq-monk"></span><span id="nq-no-container"></span>
+    </article>
 </section>
 
 <!-- ─── CONTROLS ─── -->
@@ -295,6 +285,6 @@
 <!-- ─── TOAST ─── -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="script.js?v=70"></script>
+<script src="script.js?v=71"></script>
 </body>
 </html>
