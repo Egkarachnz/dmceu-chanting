@@ -795,7 +795,7 @@ function buildCardSections(data) {
 
     if (others.length) {
         others.sort((a, b) => (+a.no || 0) - (+b.no || 0));
-        html += `<section class="week-section">
+        html += `<section class="week-section is-others">
             <div class="week-header">
                 <span class="week-label">รายการอื่น ๆ</span>
                 <span class="week-line"></span>
@@ -806,7 +806,7 @@ function buildCardSections(data) {
             </div>
         </section>`;
     }
-    return html;
+    return html ? `<div class="weeks">${html}</div>` : '';
 }
 
 

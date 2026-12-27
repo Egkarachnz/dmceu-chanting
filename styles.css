@@ -2202,3 +2202,14 @@ body { padding-bottom: 0; }
 .site-footer .f-title { color: var(--text); font-weight: 600; }
 .site-footer .f-link span { color: inherit; font-weight: 400; }
 .site-footer .site-stat { color: var(--text-sec); font-weight: 400; }
+
+
+/* ============================================================
+   v76 · จอใหญ่: ขยายเนื้อหาเป็น 1440px และวาง 2 สัปดาห์ต่อแถว
+   ============================================================ */
+@media (min-width: 1500px) {
+    :root { --wrap: 1440px; }
+    .weeks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: start; }
+    .weeks .week-section.is-others { grid-column: 1 / -1; }
+    .sk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
